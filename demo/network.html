@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jordan's agentCV Dashboard · Network</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Jordan's agentCV Dashboard</h1>
+      <p class="sub">Finance coordinator, AP and billing roles in healthcare, education, nonprofits and logistics. Remote or Columbus hybrid, $60K+ target.</p>
+      <nav class="tabs" aria-label="Dashboard pages"><a href="index.html">Overview</a><a href="roles.html" id="nav-roles">Roles</a><a href="network.html" id="nav-network" aria-current="page">Network</a><a href="resume.html">Resume</a><a href="bio.html">Bio</a></nav>
+    </div>
+    <div class="stamp" id="stamp"></div>
+  </header>
+  <p class="demo-note" role="note"><b>Demo with made-up data.</b> Jordan Lee and every company, person and agency here are fictional. In your own copy, these buttons save to your dashboard and your agent picks them up. <a href="../">Back to agentCV</a></p>
+
+  <section aria-labelledby="h-ag">
+    <h2 id="h-ag">Agencies</h2>
+    <p class="sub" id="agsum">Recruiting, staffing and fractional networks to get onto. Playbook: companies/agencies.md.</p>
+    <div class="agprog" id="agprog" role="group" aria-label="Agency outreach progress"></div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Agency</th><th>Type</th><th>Priority</th><th>Stage</th><th>How to get on the roster</th></tr></thead>
+        <tbody id="agrows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-out">
+    <h2 id="h-out">Outreach</h2>
+    <p class="sub">Network, referral and consulting messages not tied to a posting.</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Person / org</th><th>Purpose</th><th>Stage</th><th>Sent</th><th>Next</th></tr></thead>
+        <tbody id="orows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="cols">
+    <section aria-labelledby="h-watch">
+      <h2 id="h-watch">Watch list</h2>
+      <ul class="list">
+        <li><span>Larkspur Health Partners</span><span class="tag">Tier 1 · local</span></li>
+        <li><span>Aldergrove Health System</span><span class="tag">Tier 1 · referral path</span></li>
+        <li><span>Wrenfield University</span><span class="tag">Tier 1 · Workday</span></li>
+        <li><span>Northgate Community College</span><span class="tag">Tier 1 · interviewing</span></li>
+        <li><span>Columbus city jobs</span><span class="tag">Tier 2</span></li>
+        <li><span>Ohio state jobs</span><span class="tag">Tier 2 · saved search</span></li>
+        <li><span>Copperline Freight</span><span class="tag">Tier 2 · remote</span></li>
+        <li><span>Rookwood Community Foundation</span><span class="tag">Tier 2 · grants</span></li>
+      </ul>
+    </section>
+<section aria-labelledby="h-fix">
+      <h2 id="h-fix">Materials to fix</h2>
+      <ul class="list fix">
+        <li><b>Done:</b> ATS-friendly primary resume, official titles, numbers on every bullet (900 invoices a month, close from day 8 to day 5, $4.2M in grants).</li>
+        <li><b>Ready for review (4 packages):</b> Aldergrove Health System, Saltmarsh Outfitters, Wrenfield University, Ironwood Water Co.</li>
+        <li><b>LinkedIn:</b> add the new certification to the headline; pin AP and grants skills.</li>
+      </ul>
+    </section>
+  </div>
+
+  <footer>Source of truth: <code>pipeline.csv</code>, <code>agencies.csv</code> and <code>outreach.csv</code> in the agentCV folder. Rebuilt with <code>scripts/build_dashboard.py</code> after each session.</footer>
+</div>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

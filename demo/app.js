@@ -1,0 +1,445 @@
+// Search Desk: shared renderer for dashboard.html, roles.html and network.html.
+// Data comes from data.js (window.DATA), written by scripts/build_dashboard.py. Each block only runs if its element is on the page.
+(() => {
+const D = window.DATA || {};
+const TODAY = D.today || new Date().toISOString().slice(0, 10);
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const allRoles = D.roles || [], agencies = D.agencies || [], ondeck = D.ondeck || [], outreach = D.outreach || [];
+const roles = allRoles.filter(r => r.track !== "contract");
+const contracts = allRoles.filter(r => r.track === "contract");
+const ORDER = {offer:0,final:1,interviewing:2,"recruiter-screen":3,applied:4,shortlisted:5,sourced:7,passed:8,rejected:9,withdrawn:9,declined:9};
+[roles, contracts].forEach(L => L.sort((a, b) => (ORDER[a.stage] ?? 7) - (ORDER[b.stage] ?? 7) || b.fit - a.fit));
+const dayName = d => new Date(d + "T12:00:00").toLocaleDateString("en-US", {weekday:"short", month:"short", day:"numeric"});
+
+if ($("stamp")) $("stamp").innerHTML = `<span>Updated ${esc(TODAY)}</span><a href="https://agentcv.github.io/feedback.html" target="_blank" rel="noopener">Send feedback<span class="sr"> (opens a new tab)</span></a>`;
+// Music bookmark: a link to a favorite record on Bandcamp, opened in a new tab (the dashboard host blocks embedded
+// players). Default: Aphex Twin, Selected Ambient Works 85–92 (Apollo Records). "Change" takes any Bandcamp album or
+// track link; it's saved to the db `prefs` collection (every device) or this browser only without db.
+// It sits at the end of the page tabs on every page, after a divider.
+const _tabs = document.querySelector("nav.tabs");
+if (_tabs && !$("music")) _tabs.insertAdjacentHTML("beforeend", `<span class="tabsep" aria-hidden="true">♪</span><span class="music" id="music"></span>`);
+if ($("music")) {
+  const DEF = "https://apollorecords.bandcamp.com/album/selected-ambient-works-85-92";
+  const DEFNAME = "Selected Ambient Works 85–92";
+  const ok = u => { try { const x = new URL(u); return x.protocol === "https:" && /(^|\.)bandcamp\.com$/i.test(x.hostname) && /^\/(album|track)\/[\w-]+/.test(x.pathname); } catch (e) { return false; } };
+  const nameOf = u => u === DEF ? DEFNAME : decodeURIComponent(new URL(u).pathname.split("/")[2] || "").replace(/-/g, " ").replace(/\b\w/g, c => c.toUpperCase());
+  let url = DEF, prefs = null;
+  try { const s = localStorage.getItem("musicUrl"); if (s && ok(s)) url = s; } catch (e) {}
+  const show = () => {
+    const nm = nameOf(url);
+    $("music").innerHTML = `<a class="mbtn" href="${esc(url)}" target="_blank" rel="noopener" title="${esc(nm)} on Bandcamp" aria-label="Play ${esc(nm)} on Bandcamp (opens a new tab)"><span class="mname">${esc(nm)}</span> <span aria-hidden="true">↗</span></a><button type="button" class="mchg" aria-label="Change music bookmark">Change</button>`;
+  };
+  const edit = () => {
+    $("music").innerHTML = `<form class="mform"><label class="sr" for="m-url">Bandcamp album or track link</label><input id="m-url" type="url" placeholder="Paste your favorite record's Bandcamp link" value="${url === DEF ? "" : esc(url)}"><button type="submit" class="mchg">Save</button><button type="button" class="mchg" data-m="cancel">Cancel</button>${url !== DEF ? `<button type="button" class="mchg" data-m="reset">Reset</button>` : ""}<span class="mmsg" aria-live="polite"></span></form>`;
+    $("m-url").focus();
+  };
+  const save = async u => {
+    url = u; show();
+    try { u === DEF ? localStorage.removeItem("musicUrl") : localStorage.setItem("musicUrl", u); } catch (e) {}
+    if (prefs) { try { await prefs.doc("music").set({url: u, at: new Date().toISOString()}); } catch (e) {} }
+  };
+  show();
+  $("music").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.getAttribute("aria-label") === "Change music bookmark") edit();
+    else if (b.dataset.m === "cancel") show();
+    else if (b.dataset.m === "reset") save(DEF);
+  });
+  $("music").addEventListener("submit", e => {
+    e.preventDefault();
+    const v = $("m-url").value.trim();
+    if (!v) { save(DEF); return; }
+    if (!ok(v)) { $("music").querySelector(".mmsg").textContent = "Paste a Bandcamp album or track link (https://…bandcamp.com/album/…)."; return; }
+    save(v);
+  });
+  if (window.claude && window.claude.use) window.claude.use("db").then(db => { if (!db) return; prefs = db.collection("prefs");
+    prefs.doc("music").onSnapshot(d => { const v = d && d.exists !== false && d.data ? d.data() : null; if (v && v.url && ok(v.url) && v.url !== url && !document.querySelector(".mform")) { url = v.url; show(); } }, () => {}); }).catch(() => {});
+}
+
+// Updates (overview): findings from the newest "start the day" run. Info tiles up top, then findings; actionable ones
+// carry CTAs: links open a posting or page, "ask" buttons copy a ready-made request to paste into the chat with Claude.
+// "Done" hides a card for good; "Do later" hides it now and queues it to come back in the next run's Updates (the agent
+// carries it forward at "start the day"). Both are saved to the db `dismissed` collection (same as On deck's Skip),
+// with later:true and the whole card for "Do later"; without db they're kept in this browser only.
+if ($("updates") && D.updates) {
+  const U = D.updates, items = U.items || [];
+  const n = new Date(), localToday = `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}-${String(n.getDate()).padStart(2, "0")}`;
+  const ago = Math.round((new Date((D.demo ? TODAY : localToday) + "T12:00:00") - new Date(U.date + "T12:00:00")) / 864e5);  // from the viewer's own date
+  if ($("h-upd")) $("h-upd").innerHTML = `Updates · ${esc(dayName(U.date))} run <span class="upd-age${ago > 1 ? " old" : ""}">${ago <= 0 ? "today" : ago === 1 ? "yesterday" : ago + " days ago"}</span>`;
+  const tiles = (U.stats || []).map(t => `<div class="ut"><span class="ul">${esc(t.label)}</span><b>${esc(t.value)}<small>${esc(t.unit || "")}</small></b><span class="ud">${esc(t.detail || "")}</span></div>`).join("");
+  const uid = i => `upd_${U.date}_${i}`;
+  const cta = (c, i, j) => c.href
+    ? `<a class="cta${j ? " alt" : ""}" href="${esc(c.href)}"${/^https:/.test(c.href) ? ' target="_blank" rel="noopener"' : ""}>${esc(c.label)}${/^https:/.test(c.href) ? ' <span aria-hidden="true">↗</span>' : ""}</a>`
+    : `<button type="button" class="cta${j ? " alt" : ""}" data-ask="${i}:${j}" title="Copies: ${esc(c.ask)}">${esc(c.label)}</button>`;
+  const card = (it, i) => `<li class="ui ${it.tone === "info" ? "info" : "act"}">
+      <div class="uhead"><span class="kind uk-${esc(it.tone || "act")}">${esc(it.kind)}</span><span class="utitle">${esc(it.title)}</span>${it.from && it.from !== U.date ? `<span class="ufrom">From ${esc(dayName(it.from))}</span>` : ""}${it.tone !== "info" ? `<span class="ubtns"><button type="button" class="udone" data-later="${i}" aria-label="Do later: ${esc(it.title)}">Do later</button><button type="button" class="udone" data-done="${i}" aria-label="Done: ${esc(it.title)}">Done</button></span>` : ""}</div>
+      ${it.detail ? `<div class="udetail">${esc(it.detail)}</div>` : ""}
+      ${(it.links || []).length ? `<div class="ulinks">${it.links.map(l => `<a href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join("")}</div>` : ""}
+      ${(it.ctas || []).length ? `<div class="uctas">${it.ctas.map((c, j) => cta(c, i, j)).join("")}<span class="ucopied" aria-live="polite"></span></div>` : ""}
+    </li>`;
+  let gone = {}, coll = null, local = true;
+  try { gone = JSON.parse(localStorage.getItem("updDone") || "{}"); } catch (e) {}
+  const saveLocal = () => { try { localStorage.setItem("updDone", JSON.stringify(gone)); } catch (e) {} };
+  const draw = () => {
+    const live = items.map((it, i) => [it, i]).filter(([it, i]) => !gone[uid(i)]);
+    const done = items.map((it, i) => [it, i]).filter(([it, i]) => gone[uid(i)] && !gone[uid(i)].later);
+    const later = items.map((it, i) => [it, i]).filter(([it, i]) => gone[uid(i)] && gone[uid(i)].later);
+    const fold = (cls, label, list) => list.length ? `<li class="udoneList ${cls}"><details><summary>${label} (${list.length})${local ? " · saved on this device only" : ""}</summary><ul>${list.map(([it, i]) => `<li><span>${esc(it.title)}</span><button type="button" class="udone" data-undo="${i}">Restore</button></li>`).join("")}</ul></details></li>` : "";
+    const nAct = live.filter(([it]) => it.tone !== "info").length;
+    const sum = nAct ? `${nAct} decision${nAct === 1 ? "" : "s"} to make today` : "No decisions left from this run";
+    $("updates").innerHTML = `<div class="ustats">${tiles}</div>${items.length ? `<p class="usum">${nAct ? `<span class="ualert" aria-hidden="true">!</span>` : ""}${sum}</p><ul class="ulist">${live.map(([it, i]) => card(it, i)).join("")}${fold("later", "Later · back on the next run", later)}${fold("", "Done", done)}</ul>` : ""}`;
+  };
+  draw();
+  $("updates").addEventListener("click", async e => {
+    const b = e.target.closest("button[data-ask]"), d = e.target.closest("button[data-done],button[data-later],button[data-undo]");
+    if (d) {
+      const i = Number(d.dataset.done ?? d.dataset.later ?? d.dataset.undo), id = uid(i), it = items[i], isLater = d.dataset.later !== undefined;
+      if (d.dataset.undo === undefined) { gone[id] = {at: localToday, later: isLater}; draw();
+        const doc = {id, title: it.title, kind: "Update", rows: [], followup: false, later: isLater, run: U.date, at: new Date().toISOString()};
+        if (isLater) doc.item = {kind: it.kind, tone: it.tone, title: it.title, detail: it.detail || "", links: it.links || [], ctas: it.ctas || [], from: it.from || U.date};
+        if (coll) { try { await coll.doc(id).set(doc); } catch (err) { local = true; saveLocal(); draw(); } } else saveLocal();
+      } else { delete gone[id]; draw();
+        if (coll) { try { await coll.doc(id).delete(); } catch (err) {} } else saveLocal(); }
+      return;
+    }
+    if (!b) return;
+    const [i, j] = b.dataset.ask.split(":").map(Number), text = items[i].ctas[j].ask, note = b.parentElement.querySelector(".ucopied");
+    const ok = yes => { note.textContent = yes ? `Copied: “${text}”. Paste it into your chat with Claude.` : `Tell Claude: “${text}”`; };
+    try { navigator.clipboard.writeText(text).then(() => ok(true), () => ok(false)); } catch (err) { ok(false); }
+  });
+  if (window.claude && window.claude.use) window.claude.use("db").then(db => { if (!db) return; coll = db.collection("dismissed");
+    coll.onSnapshot(snap => { const next = {}; snap.docs.forEach(x => { const v = x.data(); if (v && v.id && String(v.id).startsWith("upd_")) next[v.id] = {at: v.at, later: !!v.later}; }); gone = next; local = false; draw(); }, () => {}); }).catch(() => {});
+}
+
+// Pipeline tiles
+if ($("funnel")) {
+  const stages = [["sourced","Sourced"],["shortlisted","Shortlisted"],["applied","Applied"],["interviewing","Interviewing"],["offer","Offer"]];
+  $("funnel").innerHTML = stages.map(([k, l]) => {
+    const n = roles.filter(r => r.stage === k || (k === "interviewing" && ["recruiter-screen","interviewing","final"].includes(r.stage))).length;
+    return `<div class="${n ? "" : "zero"}"><b>${n}</b><span>${l}</span></div>`;
+  }).join("");
+  const Fl = D.flow || {};
+  if (Fl.applied > 0) {  // callback = reached a recruiter screen or interview, out of everything applied to
+    const pct = Math.round(100 * (Fl.screened || 0) / Fl.applied);
+    $("funnel").innerHTML += `<div class="rate"><b>${pct}%</b><span>Callback rate · ${Fl.screened || 0} of ${Fl.applied}</span></div>`;
+  }
+}
+
+// Search profile (overview): the live filter settings, plus an "ask Claude" button about editing them
+if ($("profile") && D.search) {
+  const S = D.search;
+  // Values with an "x" queue a removal; "Add" opens a box where Claude (sample) turns a request into one edit.
+  // Queued edits live in db `filter-edits` and are applied to companies/sweep-filters.txt at the next job sweep.
+  const NICE = {maymobility: "May Mobility", zocdoc: "Zocdoc"};
+  const nice = x => NICE[x] || (/^[a-z0-9 ]+$/.test(x) ? x.replace(/\b\w/g, c => c.toUpperCase()) : x);
+  const chips = (xs, section, label) => (xs || []).map(x => `<span class="chip" data-sec="${esc(section || "")}" data-val="${esc(x)}">${esc(label ? label(x) : x)}${section ? `<button type="button" class="x" data-rm="1" aria-label="Remove ${esc(label ? label(x) : x)}">×</button>` : ""}</span>`).join("");
+  const groups = [
+    ["roles", "Roles", () => chips(S.roles, "profile roles") + `<span class="fine">${esc(S.levels)}</span>`, ["profile roles", "profile levels", "keep titles"]],
+    ["industries", "Industries", () => chips(S.industries, "profile industries"), ["profile industries"]],
+    ["where", "Where", () => chips(S.where, "profile where"), ["profile where", "locations ok", "hybrid or on-site ok in"]],
+    ["pay", "Pay", () => `<span class="fine strong">${esc(S.pay)}</span>`, ["settings", "profile pay target"]],
+    ["fresh", "Freshness", () => `<span class="fine">${esc(S.fresh)}</span><span class="fine">${esc(S.backlog)}</span>`, ["settings"]],
+    ["skip", "Skipping", () => chips(S.skipBoards || [], "skip companies", nice) + chips(S.skipLinkedin || [], "skip linkedin companies", nice) + chips(S.avoid, "profile avoid"), ["skip companies", "skip linkedin companies", "profile avoid"]],
+    ["sources", "Sources", () => `<span class="fine">${S.boards} job boards · ${S.linkedin} LinkedIn searches · ${S.keepCount} title words kept, ${S.dropCount} dropped</span>`, ["keep titles", "drop titles"]],
+  ];
+  const TIP = "This page can't open files on your Mac. Claude or Codex reads this queue and applies it at your next job sweep (\u201cstart the day\u201d), or right away if you say \u201capply my edits.\u201d";
+  const block = ([k, h, body]) => `<div class="pg" data-g="${k}"><div class="ph">${h} <button type="button" class="chg" data-chg="${k}" aria-expanded="false">${["pay", "fresh"].includes(k) ? "Change" : "Add"}</button></div><div class="pb">${body()}</div><form class="chgform" data-form="${k}" hidden><label class="sr" for="in-${k}">${["pay", "fresh"].includes(k) ? "Change" : "Add to"} ${h}</label><input id="in-${k}" type="text" maxlength="200" placeholder="e.g. ${({roles: "Product operations", industries: "fintech", where: "Westchester hybrid", pay: "raise the pay floor to 160K", fresh: "only roles from the last 14 days", skip: "skip Stripe", sources: "drop titles with 'marketing'"})[k]}"><button type="submit" class="ask">Propose</button><div class="chgmsg" aria-live="polite"></div></form></div>`;
+  $("profile").innerHTML = groups.slice(0, 4).map(block).join("");
+  if ($("profile-more")) $("profile-more").innerHTML = groups.slice(4).map(block).join("");
+  const tog = $("prof-toggle");
+  if (tog && $("prof-full")) {
+    const set = open => { $("prof-full").hidden = !open; tog.setAttribute("aria-expanded", String(open)); tog.textContent = open ? "Show fewer criteria" : "Show all criteria";
+      try { localStorage.setItem("critOpen", open ? "1" : ""); } catch (e) {} };
+    let start = false; try { start = localStorage.getItem("critOpen") === "1"; } catch (e) {}
+    set(start);
+    tog.addEventListener("click", () => set($("prof-full").hidden));
+  }
+  const sec = $("profile").closest("section");
+  let edits = {}, ecoll = null, samp;
+  const queueDraw = () => {
+    const list = Object.values(edits).sort((a, b) => String(a.at).localeCompare(String(b.at)));
+    const q = $("queued");
+    if (q) {
+      q.hidden = !list.length;
+      q.innerHTML = list.length ? `<div class="qh">Queued changes (${list.length}) <span class="tip" tabindex="0" role="note" aria-label="${esc(TIP)}" data-tip="${esc(TIP)}">i</span></div><ul>${list.map(e => `<li><span class="ptag">${e.op === "remove" ? "Remove" : e.op === "set" ? "Change" : e.op === "replace" ? "Change" : "Add"}</span> ${esc(e.summary)} <button type="button" class="undo" data-undo="${esc(e.id)}">Undo</button></li>`).join("")}</ul>` : "";
+    }
+    sec.querySelectorAll(".chip[data-sec]").forEach(c => c.classList.toggle("removing", list.some(e => e.op === "remove" && e.section === c.dataset.sec && e.value.toLowerCase() === c.dataset.val.toLowerCase())));
+  };
+  const queue = async e => {
+    if (!ecoll) return false;
+    try { await ecoll.doc(e.id).set(e); edits[e.id] = e; queueDraw(); return true; } catch (err) { return false; }
+  };
+  const newId = () => "fe" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const getSample = async () => { if (samp !== undefined) return samp; try { samp = window.claude && window.claude.use ? await window.claude.use("sample") : null; } catch (e) { samp = null; } return samp; };
+  if (window.claude && window.claude.use) window.claude.use("db").then(db => { if (!db) return; ecoll = db.collection("filter-edits");
+    ecoll.onSnapshot(snap => { const n = {}; snap.docs.forEach(d => { const v = d.data(); if (v && v.id) n[v.id] = v; }); edits = n; queueDraw(); }, () => {}); }).catch(() => {});
+  sec.addEventListener("click", async ev => {
+    const c = ev.target.closest("button[data-chg]"), u = ev.target.closest("button[data-undo]"), ok = ev.target.closest("button[data-ok]"), no = ev.target.closest("button[data-no]"), rm = ev.target.closest("button[data-rm]"), opt = ev.target.closest("button[data-opt]");
+    if (c) { const f = sec.querySelector(`[data-form="${c.dataset.chg}"]`); f.hidden = !f.hidden; c.setAttribute("aria-expanded", String(!f.hidden)); if (!f.hidden) f.querySelector("input").focus(); }
+    if (rm) {
+      const chip = rm.closest(".chip"), section = chip.dataset.sec, value = chip.dataset.val;
+      const dup = Object.values(edits).find(e => e.op === "remove" && e.section === section && e.value.toLowerCase() === value.toLowerCase());
+      if (dup) return;
+      const g = groups.find(x => x[3].includes(section));
+      const ok2 = await queue({id: newId(), group: g ? g[0] : "", op: "remove", section, value, old: "", key: "", summary: `Remove ${nice(value)} from your ${(g ? g[1] : section).toLowerCase()}`, request: "x", at: new Date().toISOString()});
+      if (!ok2) chip.title = "Couldn't queue that here. Tell Claude in chat instead.";
+    }
+    if (u) { const id = u.dataset.undo; delete edits[id]; queueDraw(); if (ecoll) { try { await ecoll.doc(id).delete(); } catch (e) {} } }
+    if (no) { const f = no.closest("form"); f.querySelector(".chgmsg").textContent = ""; f._edit = null; f._thread = []; }
+    if (opt) { const f = opt.closest("form"); f.querySelector("input").value = opt.dataset.opt; f.requestSubmit ? f.requestSubmit() : f.dispatchEvent(new Event("submit", {cancelable: true, bubbles: true})); }
+    if (ok) { const f = ok.closest("form"), e = f._edit, msg = f.querySelector(".chgmsg"); if (!e) return;
+      if (await queue(e)) { f.reset(); f._edit = null; f._thread = []; f.querySelector("input").placeholder = ""; msg.textContent = "Queued. See Queued changes below."; }
+      else msg.textContent = "Couldn't save here (sign in to claude.ai). Tell Claude in chat instead: " + e.summary; }
+  });
+  sec.addEventListener("submit", async ev => {
+    const f = ev.target.closest("form[data-form]"); if (!f) return; ev.preventDefault();
+    const k = f.dataset.form, g = groups.find(x => x[0] === k), input = f.querySelector("input"), msg = f.querySelector(".chgmsg"), req = input.value.trim();
+    if (!req) { msg.textContent = "Type what you'd like to add first."; input.focus(); return; }
+    const sample = await getSample();
+    if (!sample) { msg.textContent = D.demo ? "In your own copy, Claude turns this into one change for you to confirm, and your agent applies it at the next \u201cstart the day.\u201d" : "Claude isn't available on this page right now. Tell Claude in chat: " + req; return; }
+    msg.textContent = "Thinking…"; f.querySelector("button[type=submit]").disabled = true;
+    const current = {roles: S.roles, levels: S.levels, industries: S.industries, where: S.where, pay: S.pay, fresh: [S.fresh, S.backlog], skip: S.skip.concat(S.avoid), sources: `${S.keepCount} keep / ${S.dropCount} drop title lines`}[k];
+    const prompt = `Turn a job seeker's request into ONE edit to his plain-text filter file, or ask one short question if it's unclear. Plain text "X" in an Add box usually means add X.
+Section group: ${g[1]}. Current values: ${JSON.stringify(current)}.
+Allowed sections for this group: ${JSON.stringify(g[3])}. Each section is a list of lines, one phrase per line. [settings] holds "key: number" lines with keys: max age days, pay floor, backlog window days.
+Section meanings: profile roles/levels/industries/where/pay target/avoid = what his dashboard shows as his targets; keep titles / drop titles = words a job title must contain / must not contain; locations ok = acceptable location words; hybrid or on-site ok in = places where non-remote work is fine; skip companies = job-board slugs to ignore (lowercase, no spaces, e.g. stripe); skip linkedin companies = company names to ignore on LinkedIn.
+${f._thread && f._thread.length ? "Earlier in this exchange: " + f._thread.map(t => `request ${JSON.stringify(t.req)} -> you asked ${JSON.stringify(t.q)}`).join("; ") + ". The new text answers your question.\n" : ""}Request: ${JSON.stringify(req)}
+Reply with JSON only, either {"op":"add"|"remove"|"replace"|"set","section":"<one allowed section>","value":"<one short line or number>","old":"<existing line, only for replace>","key":"<setting key, only for set>","summary":"<plain English addressed to the user as 'your', under 12 words, e.g. Add Fintech to your industries>"} or {"question":"<one short question>","options":["<short answer 1>","<short answer 2>"]} (2-3 options when the answer is a choice). Use exact existing lines for remove/replace. Numbers for pay are whole dollars (160K = 160000).`;
+    let r = null; try { r = await sample.json(prompt, {modelTier: "quick", cache: false}); } catch (e) { r = null; }
+    f.querySelector("button[type=submit]").disabled = false;
+    if (!r || typeof r !== "object") { msg.textContent = "Couldn't work that out. Try rewording, or tell Claude in chat."; return; }
+    if (r.question) {
+      f._thread = (f._thread || []).concat([{req, q: String(r.question)}]).slice(-3);
+      input.value = ""; input.placeholder = "Type your answer, then Propose";
+      const opts = Array.isArray(r.options) ? r.options.slice(0, 3).map(o => String(o).slice(0, 60)).filter(Boolean) : [];
+      msg.innerHTML = `<span class="prop">${esc(r.question)}</span>${opts.length ? `<span class="opts">${opts.map(o => `<button type="button" class="opt" data-opt="${esc(o)}">${esc(o)}</button>`).join("")}</span>` : ""}<span class="hint">Pick an answer${opts.length ? " or type your own" : ""} above, then Propose.</span>`;
+      input.focus(); return;
+    }
+    f._thread = [];
+    const okOp = ["add", "remove", "replace", "set"].includes(r.op), okSec = g[3].includes(String(r.section || "").toLowerCase()), val = String(r.value || "").trim();
+    if (!okOp || !okSec || !val || val.length > 200 || /\n/.test(val) || (r.op === "set" && !/^\d[\d,]*$/.test(val))) { msg.textContent = "That change doesn't fit this section. Try rewording it."; return; }
+    f._edit = {id: newId(), group: k, op: r.op, section: String(r.section).toLowerCase(), value: val, old: r.old ? String(r.old) : "", key: r.key ? String(r.key).toLowerCase() : "", summary: String(r.summary || req).slice(0, 120), request: req, at: new Date().toISOString()};
+    msg.innerHTML = `<span class="prop">${esc(f._edit.summary)}</span><span class="choice"><button type="button" class="confirm" data-ok="1">Confirm</button><button type="button" class="cancel" data-no="1">Cancel</button></span>`;
+  });
+}
+
+// On deck, with Skip. Skips are saved to the artifact's `dismissed` collection (db capability) so they hold on every
+// device and Claude can apply them to pipeline.csv (scripts/apply_dismissals.py). Without db (signed out, outside
+// viewer), skips fall back to this browser only.
+if ($("deck")) {
+  const unit = it => it.kind === "Sprint" ? "to send" : it.kind === "Follow-up" ? "due" : "";
+  const docId = id => { const s = String(id).replace(/[^A-Za-z0-9_-]/g, "_"); if (s.length <= 120) return s;
+    let h = 0; for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) | 0; return s.slice(0, 100) + "_" + (h >>> 0).toString(36); };
+  let skipped = {}, coll = null, local = false;
+  try { skipped = JSON.parse(localStorage.getItem("deckSkipped") || "{}"); } catch (e) {}
+  const saveLocal = () => { try { localStorage.setItem("deckSkipped", JSON.stringify(skipped)); } catch (e) {} };
+  const itemHTML = it => {
+    const st = !it.date ? "" : it.date < TODAY ? "past" : it.date === TODAY ? "today" : "";
+    const when = it.date ? `<b>${it.date === TODAY ? "Today" : dayName(it.date)}</b>${esc(it.when || "")}` : `<b>${esc(it.when || "Unscheduled")}</b>`;
+    const ref = it.plan || it.ref;
+    return `<li class="${st}" data-id="${esc(it.id || "")}"><div class="when">${when}</div><div class="what"><div class="title">${esc(it.title)}</div>${it.detail ? `<div class="detail">${esc(it.detail)}</div>` : ""}${ref ? `<div class="ref">${esc(ref)}</div>` : ""}</div><div class="side"><span class="kind k-${esc(it.kind)}">${esc(it.kind)}</span>${it.count ? `<span class="count">${it.count}<small>${unit(it)}</small></span>` : ""}${it.id ? `<button type="button" class="skip" data-skip="${esc(it.id)}" aria-label="Skip: ${esc(it.title)}">Skip</button>` : ""}</div></li>`;
+  };
+  const draw = () => {
+    const live = ondeck.filter(it => !(it.id && skipped[it.id]));
+    const gone = ondeck.filter(it => it.id && skipped[it.id]);
+    $("deck").innerHTML = (live.length ? live.map(itemHTML).join("") : `<li><div class="when"><b>Clear</b></div><div class="what"><div class="title">Nothing on deck</div><div class="detail">Say "prep tomorrow" and Claude will line up the next sprint.</div></div></li>`)
+      + (gone.length ? `<li class="skipped"><details><summary>Skipped (${gone.length})${local ? " · saved on this device only" : ""}</summary><ul>${gone.map(it => `<li><span>${esc(it.title)}</span><button type="button" class="skip" data-restore="${esc(it.id)}">Restore</button></li>`).join("")}</ul></details></li>` : "");
+  };
+  draw();
+  $("deck").addEventListener("click", async e => {
+    const b = e.target.closest("button[data-skip],button[data-restore]"); if (!b) return;
+    const id = b.dataset.skip || b.dataset.restore, it = ondeck.find(x => x.id === id); if (!it) return;
+    if (b.dataset.skip) {
+      skipped[id] = {at: TODAY}; draw();
+      if (coll) {
+        try { await coll.doc(docId(id)).set({id, title: it.title, kind: it.kind, rows: it.rows || [], followup: !!it.followup, at: new Date().toISOString()}); }
+        catch (err) { local = true; saveLocal(); draw(); }
+      } else saveLocal();
+    } else {
+      delete skipped[id]; draw();
+      if (coll) { try { await coll.doc(docId(id)).delete(); } catch (err) {} } else saveLocal();
+    }
+  });
+  if (window.claude && window.claude.use) {
+    window.claude.use("db").then(db => {
+      if (!db) { local = true; draw(); return; }
+      coll = db.collection("dismissed");
+      coll.onSnapshot(snap => {
+        const next = {};
+        snap.docs.forEach(d => { const v = d.data(); if (v && v.id) next[v.id] = {at: v.at}; });
+        skipped = next; local = false; draw();
+      }, () => { local = true; draw(); });
+    }).catch(() => { local = true; draw(); });
+  } else { local = true; }
+}
+
+// Active conversations (overview): each live role moves along checkpoints; network/agency threads listed below (data from build_dashboard.py)
+if ($("hot")) {
+  const hot = D.hot || [];
+  const since = h => h.days == null ? "" : h.days === 0 ? "today" : h.days === 1 ? "1 day ago" : `${h.days} days ago`;
+  const md = d => d ? new Date(d + "T12:00:00").toLocaleDateString("en-US", {month: "short", day: "numeric"}) : "";
+  const prog = h => (h.steps || []).filter(st => st.state === "done").length;
+  const roleCards = hot.filter(h => h.kind === "Role").sort((a, b) => prog(b) - prog(a) || (a.days ?? 999) - (b.days ?? 999)).map(h => {
+    const steps = (h.steps || []).map(st => `<li class="cp ${st.state}"><span class="dot" aria-hidden="true"></span><span class="lbl">${esc(st.label)}</span><span class="dt">${st.state === "done" ? (st.date ? md(st.date) : "passed") : st.state === "current" ? "next" : ""}</span></li>`).join("");
+    const doneN = (h.steps || []).filter(st => st.state === "done").length, total = (h.steps || []).length;
+    return `<li class="track${h.stale ? " stale" : ""}">
+      <div class="thead"><div><div class="co">${h.link ? `<a href="${esc(h.link)}">${esc(h.co)}</a>` : esc(h.co)}</div><div class="role">${esc(h.what)}</div></div>
+      <div class="tmeta"><span class="last${h.stale ? " old" : ""}">Last contact ${esc(since(h))}${h.stale ? " · gone quiet" : ""}</span></div></div>
+      <ol class="cps" aria-label="${esc(h.co)}: ${doneN} of ${total} checkpoints passed; next: ${esc(h.waitingOn)}">${steps}</ol>
+      <div class="tnext">${h.status ? `<b>${esc(h.status)}</b> ` : ""}${esc(h.next)}</div></li>`;
+  }).join("");
+  const others = hot.filter(h => h.kind !== "Role");
+  const otherHTML = others.length ? `<li class="also"><span class="alsoh">Also in conversation</span>${others.map(h => `<span class="alsoi${h.stale ? " old" : ""}"><b>${esc(h.co)}</b> <span class="kind k-${h.kind === "Agency" ? "Sprint" : "Outreach"}">${esc(h.kind)}</span> ${esc(since(h))}${h.stale ? " · gone quiet" : ""}</span>`).join("")}</li>` : "";
+  $("hot").innerHTML = (roleCards || `<li><div class="role">No roles past the application stage right now.</div></li>`) + otherHTML;
+}
+
+// Role tables with filters (roles.html)
+const rowHTML = r => `
+  <tr class="${r.closed ? "closed" : ""}">
+    <td><div class="co">${r.link ? `<a href="${esc(r.link)}">${esc(r.co)}</a>` : esc(r.co)}</div><div class="role">${esc(r.role)}</div><div class="note">${esc(r.note)}</div></td>
+    <td><span class="pill s-${esc(r.stage)}">${esc(r.stage === "rejected" ? "not moving forward" : r.stage)}</span></td>
+    <td><span class="fit" role="img" aria-label="Fit ${r.fit} of 5">${[1,2,3,4,5].map(i => `<i class="${i <= r.fit ? "on" : ""}"></i>`).join("")}</span></td>
+    <td class="num ${r.payLow ? "pay-low" : ""}">${esc(r.pay)}</td>
+    <td>${esc(r.where)}</td>
+    <td>${esc(r.next)}</td>
+  </tr>`;
+if ($("rows")) {
+  const F = {
+    open: ["Open", r => !r.closed && r.stage !== "sourced"],
+    active: ["Talking", r => ["recruiter-screen","interviewing","final","offer"].includes(r.stage)],
+    applied: ["Applied", r => r.stage === "applied"],
+    queued: ["Queued", r => r.stage === "shortlisted"],
+    held: ["On hold", r => r.stage === "sourced"],
+    closed: ["Closed", r => r.closed],
+    all: ["All", () => true],
+  };
+  let cur = "open";
+  try { cur = localStorage.getItem("roleFilter") || "open"; } catch (e) {}
+  if (!F[cur]) cur = "open";
+  const draw = () => {
+    const list = roles.filter(F[cur][1]);
+    $("rows").innerHTML = list.length ? list.map(rowHTML).join("") : `<tr><td colspan="6">Nothing here.</td></tr>`;
+    if ($("filters")) $("filters").innerHTML = Object.entries(F).map(([k, [l, fn]]) => `<button type="button" data-f="${k}" aria-pressed="${k === cur}">${l}<span class="cnt">${roles.filter(fn).length}</span></button>`).join("");
+  };
+  draw();
+  if ($("filters")) $("filters").addEventListener("click", e => {
+    const b = e.target.closest("button[data-f]"); if (!b) return;
+    cur = b.dataset.f; try { localStorage.setItem("roleFilter", cur); } catch (err) {}
+    draw();
+  });
+}
+if ($("crows")) $("crows").innerHTML = contracts.length ? contracts.map(rowHTML).join("") : `<tr><td colspan="6">No contract leads yet.</td></tr>`;
+
+// Outreach table
+const fmt = d => new Date(d + "T12:00:00").toLocaleDateString("en-US", {month:"short", day:"numeric"});
+if ($("orows")) $("orows").innerHTML = outreach.length ? outreach.map(o => `<tr class="${["closed","no-response","declined"].includes(o.stage) ? "closed" : ""}"><td><div class="co">${esc(o.name)}</div><div class="role">${esc(o.org)}${o.rel ? " · " + esc(o.rel) : ""}</div><div class="note">${esc(o.note)}</div></td><td>${esc(o.purpose)}</td><td><span class="pill">${esc(o.stage)}</span></td><td>${o.sent ? fmt(o.sent) : ""}</td><td>${esc(o.next)}</td></tr>`).join("") : `<tr><td colspan="5">No outreach yet. Drafts go in outreach/; sent messages get a row in outreach.csv.</td></tr>`;
+
+// Agencies: summary, progress bars, table
+const AGO = {"in-conversation":0, active:0, registered:1, "to-register":2, dormant:3, skip:4};
+agencies.sort((a, b) => (AGO[a.stage] ?? 2) - (AGO[b.stage] ?? 2) || a.pri - b.pri);
+const agCount = k => agencies.filter(a => a.stage === k).length;
+if ($("agsum")) $("agsum").textContent = `${agencies.length} tracked · ${agCount("registered")} registered · ${agCount("in-conversation") + agCount("active")} in conversation · ${agCount("to-register")} to go. Playbook: companies/agencies.md.`;
+if ($("agprog")) {
+  const live = agencies.filter(a => !["skip","dormant"].includes(a.stage));
+  const isConv = a => ["in-conversation","active"].includes(a.stage), isReg = a => a.stage === "registered";
+  const row = (label, list) => {
+    const n = list.length || 1, c = list.filter(isConv).length, r = list.filter(isReg).length, done = c + r, pct = Math.round(done / n * 100);
+    return `<div class="row"><span class="lbl">${label}</span><div class="bar" role="img" aria-label="${label}: ${done} of ${list.length} done, ${c} in conversation, ${r} registered">${c ? `<span class="conv" style="width:${c / n * 100}%" title="In conversation: ${c}"></span>` : ""}${r ? `<span class="reg" style="width:${r / n * 100}%" title="Registered or contacted: ${r}"></span>` : ""}</div><span class="num">${done} of ${list.length} · ${pct}%</span></div>`;
+  };
+  const F = D.agfresh || {};
+  const fresh = F.registered != null ? `<p class="sub agfresh">${F.quiet ? `<b>${F.quiet} of ${F.registered}</b> registered agencies haven't heard from you in 30+ days (${esc((F.quietNames || []).join(", "))}).` : `All ${F.registered} registered agencies contacted in the last 30 days.`} ${F.toRegister} still to register. Last agency contact: ${F.lastTouch ? dayName(F.lastTouch) : "none"}.</p>` : "";
+  $("agprog").innerHTML = fresh + row("Priority 1", live.filter(a => a.pri === 1)) + row("All agencies", live) +
+    `<div class="flowkey" style="margin-top:0"><span><i style="background:var(--good)"></i>In conversation</span><span><i style="background:var(--accent)"></i>Registered or contacted</span><span><i style="background:var(--idle-soft);outline:1px solid var(--line)"></i>To go</span></div>`;
+}
+if ($("agrows")) $("agrows").innerHTML = agencies.map(a => `<tr class="${["skip","dormant"].includes(a.stage) ? "closed" : ""}"><td><div class="co">${a.url ? `<a href="${esc(a.url)}">${esc(a.name)}</a>` : esc(a.name)}</div><div class="role">${esc(a.model)}</div>${a.contact ? `<div class="note">${esc(a.contact)}</div>` : ""}<div class="note">${esc(a.note)}</div></td><td>${esc(a.cat)}</td><td>${a.pri === 1 ? "<b>1 · now</b>" : a.pri}</td><td><span class="pill">${esc(a.stage)}</span></td><td>${esc(a.how)}</td></tr>`).join("");
+
+// Funnel flow Sankey (plain SVG, no libraries)
+if ($("flow") && D.flow && D.flow.found) {
+  const F = D.flow, svg = $("flow"), NS = "http://www.w3.org/2000/svg";
+  const W = 1000, H = 150, NW = 12, PAD = 12, LABW = 190;
+  const cols = [[{k:"found",n:"Roles found",c:"idle"}],
+    [{k:"applied",n:"Applied",c:"good"},{k:"queued",n:"Queued to apply",c:"idle"},{k:"held",n:"On hold",c:"idle"},{k:"passed",n:"Passed or closed",c:"idle"}],
+    [{k:"screened",n:"Recruiter screens",c:"good"},{k:"waiting",n:"No response yet",c:"idle"},{k:"rejected",n:"Not moving forward",c:"idle"}],
+    [{k:"active",n:"Active",c:"good"},{k:"rejectedAfter",n:"Ended after screen",c:"idle"}]];
+  const links = [["found","applied"],["found","queued"],["found","held"],["found","passed"],["applied","screened"],["applied","waiting"],["applied","rejected"],["screened","active"],["screened","rejectedAfter"]];
+  const scale = (H - PAD * 3) / F.found, xs = [0,1,2,3].map(i => i * ((W - LABW - NW) / 3)), N = {};
+  const h = v => v > 0 ? Math.max(3, v * scale) : 0;
+  cols.forEach((col, i) => {
+    let y = i < 2 ? 0 : (N[i === 2 ? "applied" : "screened"] || {y: 0}).y;
+    col.forEach(d => { if (!(F[d.k] > 0)) return; N[d.k] = {...d, v: F[d.k], x: xs[i], y, h: h(F[d.k]), out: 0, inn: 0}; y += h(F[d.k]) + PAD; });
+  });
+  const el = (t, a, p = svg) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); p.appendChild(e); return e; };
+  const gl = el("g", {fill: "none"});
+  links.forEach(([a, b]) => { const s = N[a], t = N[b]; if (!s || !t) return; const w = h(t.v);
+    const y0 = s.y + s.out + w / 2, y1 = t.y + t.inn + w / 2; s.out += w; t.inn += w;
+    const x0 = s.x + NW, x1 = t.x, mx = (x0 + x1) / 2;
+    const p = el("path", {d: `M${x0},${y0}C${mx},${y0} ${mx},${y1} ${x1},${y1}`, stroke: `var(--${t.c})`, "stroke-opacity": t.c === "idle" ? .22 : .35, "stroke-width": Math.max(2, w)}, gl);
+    el("title", {}, p).textContent = `${s.n} → ${t.n}: ${t.v}`; });
+  Object.values(N).forEach(d => {
+    const r = el("rect", {x: d.x, y: d.y, width: NW, height: d.h, rx: 3, fill: `var(--${d.c})`}); el("title", {}, r).textContent = `${d.n}: ${d.v}`;
+    const t = el("text", {x: d.x + NW + 6, y: Math.min(Math.max(d.y + d.h / 2, 0), H), dy: "0.35em", class: "lab"});
+    const v = el("tspan", {class: "v"}, t); v.textContent = d.v + " "; const n = el("tspan", {}, t); n.textContent = d.n; });
+  if ($("flow-desc")) $("flow-desc").textContent = `${F.found} roles found: ${F.applied} applied, ${F.queued} queued, ${F.held} on hold, ${F.passed} passed or closed. Of those applied: ${F.waiting} awaiting a response, ${F.rejected} not moving forward, ${F.screened} reached a recruiter screen (${F.active} active, ${F.rejectedAfter} ended after the screen).`;
+}
+
+
+// Resume page: render the primary resume markdown as a document
+const inline = t => esc(t).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+const plainResume = md => md.split("\n").map(l => l.startsWith("# ") ? l.slice(2).replace(" | ", "\n")
+  : l.startsWith("#### ") ? l.slice(5) : l.startsWith("### ") ? "\n" + l.slice(4) : l.startsWith("## ") ? "\n" + l.slice(3).toUpperCase() : l.replace(/\*\*/g, ""))
+  .join("\n").replace(/\n{3,}/g, "\n\n").trim();
+const COPY = {};
+if ($("resume-doc") && D.resume) {
+  const lines = D.resume.md.split("\n");
+  let html = "", inList = false, sawName = false, sawContact = false;
+  const close = () => { if (inList) { html += "</ul>"; inList = false; } };
+  for (const raw of lines) {
+    const l = raw.trimEnd();
+    if (!l.trim()) { close(); continue; }
+    if (l.startsWith("# ")) { close(); const [n, t] = l.slice(2).split(" | "); html += `<p class="rname">${esc(n)}</p>${t ? `<p class="rtag">${esc(t)}</p>` : ""}`; sawName = true; continue; }
+    if (sawName && !sawContact && !l.startsWith("#") && !l.startsWith("**")) { html += `<p class="rcontact">${esc(l)}</p>`; sawContact = true; continue; }
+    if (/^\*\*.+\*\*$/.test(l) && !html.includes('class="rhead"')) { close(); html += `<p class="rhead">${esc(l.replace(/\*\*/g, ""))}</p>`; continue; }
+    if (l.startsWith("#### ")) { close(); const p = l.slice(5).split(" | "); html += `<h5>${esc(p[0])}${p.length > 1 ? `<span>${esc(p[p.length - 1])}</span>` : ""}</h5>`; continue; }
+    if (l.startsWith("### ")) { close(); const p = l.slice(4).split(" | "); html += `<h4>${esc(p[0])}${p.length > 1 ? `<span>${esc(p.slice(1).join(" · "))}</span>` : ""}</h4>`; continue; }
+    if (l.startsWith("## ")) { close(); html += `<h3>${esc(l.slice(3))}</h3>`; continue; }
+    if (l.startsWith("- ")) { if (!inList) { html += "<ul>"; inList = true; } html += `<li>${inline(l.slice(2))}</li>`; continue; }
+    close(); html += `<p>${inline(l)}</p>`;
+  }
+  close();
+  $("resume-doc").innerHTML = html;
+  COPY["resume-plain"] = plainResume(D.resume.md);
+  const bullets = (D.resume.md.match(/^- /gm) || []).length;
+  if ($("resume-meta")) $("resume-meta").textContent = `Source: profile/primary-resume.md · last edited ${D.resume.updated} · ${bullets} bullets. This is the full primary resume; tailored resumes pick and reorder from it. Ask Claude to change a line here and every future resume follows.`;
+}
+
+// Bio page: cards with counts and copy buttons
+const card = (b, key) => { COPY[key] = b.text; const words = b.text.trim().split(/\s+/).length;
+  return `<div class="card"><div><div class="ct">${esc(b.title)}</div>${b.note ? `<div class="cn">${esc(b.note)}</div>` : ""}</div><div class="tx">${esc(b.text)}</div><div class="ft"><span>${b.text.length} chars · ${words} words · ${esc(b.src)}</span><button type="button" class="copy" data-copy="${key}">Copy</button></div></div>`; };
+if ($("bios")) $("bios").innerHTML = (D.bios || []).map((b, i) => card(b, "bio" + i)).join("");
+if ($("intake")) $("intake").innerHTML = (D.intake || []).map((b, i) => card(b, "intake" + i)).join("");
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("button.copy[data-copy]"); if (!b) return;
+  const text = COPY[b.dataset.copy] || ""; const old = b.textContent;
+  const done = ok => { b.textContent = ok ? "Copied" : "Copy failed"; setTimeout(() => { b.textContent = old; }, 1500); };
+  try { navigator.clipboard.writeText(text).then(() => done(true), () => done(false)); } catch (err) { done(false); }
+});
+
+// Holds: two per company (roles.html)
+if ($("holds")) {
+  const H = D.holds || [];
+  const f = d => new Date(d + "T12:00:00").toLocaleDateString("en-US", {month: "short", day: "numeric"});
+  const slot = s => !s ? `<div class="hslot open">Open</div>` :
+    `<div class="hslot ${esc(s.kind)}">${esc(s.id)} ${esc(s.role)}${s.kind === "queued" ? "<small>queued</small>" : `<small>${s.kind === "counted" ? "counts until" : s.stage === "applied" ? "frees" : esc(s.stage) + " · frees"} ${f(s.frees)}</small>`}</div>`;
+  $("holds").innerHTML = H.length ? H.map(c => {
+    const extra = c.slots.length > 2 ? `<small>+${c.slots.length - 2} more in play</small>` : "";
+    const when = c.eligible === "now" ? `<b class="now">Eligible now</b>` : c.eligible === "queue" ? `<b>When a queued role is sent or dropped</b>` : `<b>Opens ${f(c.eligible)}</b>`;
+    const held = c.held.length > 2 ? `${c.held.length} held: ${c.held.map(h => esc(h.id)).join(", ")}` : c.held.map(h => `${esc(h.id)} ${esc(h.role)}`).join("<br>");
+    return `<div class="hrow"><div class="hco">${esc(c.company)}${extra}</div>${slot(c.slots[0])}${slot(c.slots[1])}<div class="harrow" aria-hidden="true">→</div><div class="hwhen">${when}<span>${held}</span></div></div>`;
+  }).join("") : `<p class="sub">No roles on hold.</p>`;
+}
+
+// Nav counts
+if ($("nav-roles")) $("nav-roles").textContent = `Roles (${roles.filter(r => !r.closed && r.stage !== "sourced").length} open)`;
+if ($("nav-network")) $("nav-network").textContent = `Network (${agencies.length} agencies)`;
+})();
