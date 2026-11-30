@@ -371,6 +371,6 @@ header > div:first-child{flex:1 1 auto;min-width:0}
 .ualert{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#c2410c;color:#fff;font:700 12px/1 var(--sans)}
 
 /* Demo note */
-.demo-note{margin:0;padding:10px 14px;border:1px solid #c2410c;border-radius:6px;background:var(--surface);font-size:13px;color:var(--ink)}
-.demo-note b{color:#c2410c}
+.demo-note{margin:0;padding:10px 14px;border:1px solid var(--warn);border-radius:6px;background:var(--surface);font-size:13px;color:var(--ink)}
+.demo-note b{color:var(--warn)}
 .demo-note a{color:var(--accent)}
