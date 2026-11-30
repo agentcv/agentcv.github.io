@@ -386,3 +386,8 @@ header > div:first-child{flex:1 1 auto;min-width:0}
 header .stamp{position:static;order:-1;width:100%;justify-content:flex-end;flex-wrap:wrap}
 header h1{padding-right:0}
 .ver::before{content:"\00B7";color:var(--muted)}
+.vtipwrap{position:relative;display:inline-flex}
+.vtip{position:absolute;top:calc(100% + 8px);right:0;z-index:5;width:260px;padding:8px 10px;border-radius:6px;background:var(--ink);color:var(--surface);font:12px/1.45 var(--sans);text-align:left;box-shadow:0 4px 14px rgba(0,0,0,.18);opacity:0;visibility:hidden;transition:opacity .12s}
+.vtipwrap:hover .vtip,.vtipwrap:focus-within .vtip{opacity:1;visibility:visible}
+@media (prefers-reduced-motion:reduce){.vtip{transition:none}}
+.tiphide .vtip{opacity:0!important;visibility:hidden!important}

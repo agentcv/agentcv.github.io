@@ -26,12 +26,18 @@ if ($("stamp") && D.version && D.version.current) {
   const draw = note => {
     const st = !latest ? `<span class="vst">latest unknown</span>` : newer(latest, V.current)
       ? `<span class="vst up">Update available: ${esc(latest)}</span>` : `<span class="vst ok">Up to date</span>`;
+    if (D.demo) { box.innerHTML = `<span>agentCV ${esc(V.current)}</span>${st}<span class="vtipwrap"><button type="button" class="vbtn" aria-describedby="vtip">Check for updates</button><span class="vtip" id="vtip" role="tooltip">In your own copy, this checks GitHub for a newer agentCV and helps your agent install it, so you stay up to date.</span></span>`; return; }
     box.innerHTML = `<span>agentCV ${esc(V.current)}</span>${st}<button type="button" class="vbtn" data-upd="1">Check for updates</button><span class="sr" aria-live="polite">${esc(note || "")}</span>`;
   };
   const live = () => !V.repo ? Promise.resolve() : fetch(`https://raw.githubusercontent.com/${V.repo}/main/VERSION`, {cache: "no-store"})
     .then(r => r.ok ? r.text() : "").then(t => { t = t.trim(); if (/^\d+\.\d+\.\d+$/.test(t)) latest = t; }).catch(() => {});
   draw();
   live().then(() => draw());
+  if (D.demo) {  // tooltip: Escape hides it until the pointer or focus moves away (WCAG 1.4.13)
+    box.addEventListener("keydown", e => { if (e.key === "Escape") box.classList.add("tiphide"); });
+    box.addEventListener("mouseleave", () => box.classList.remove("tiphide"));
+    box.addEventListener("focusout", () => box.classList.remove("tiphide"));
+  }
   box.addEventListener("click", async e => {
     const b = e.target.closest("button[data-upd]"); if (!b) return;
     await live();
