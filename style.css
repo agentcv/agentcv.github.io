@@ -185,4 +185,4 @@ nav.site a.navbtn[aria-current="page"] { text-decoration: none; outline: 2px sol
 /* Text wrapping: no one-word last lines anywhere; FAQ answers in a narrower column so lines balance (John, 2026-12-01) */
 p, li, figcaption { text-wrap: pretty; }
 h1, h2, h3 { text-wrap: balance; }
-main.faq section > p { max-width: 54ch; }
+main.faq section > p { max-width: 34em; }
