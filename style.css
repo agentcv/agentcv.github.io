@@ -182,3 +182,7 @@ nav.site a.navbtn[aria-current="page"] { text-decoration: none; outline: 2px sol
   .js-nav nav.site.open a.navbtn { margin: 8px 0 0; padding: 12px; border-top: 1.5px solid var(--deep-ink); text-align: center; }
   .js-nav nav.site.open a.navbtn + a:not(.navbtn) { margin-top: 8px; }
 }
+/* Text wrapping: no one-word last lines anywhere; FAQ answers in a narrower column so lines balance (John, 2026-12-01) */
+p, li, figcaption { text-wrap: pretty; }
+h1, h2, h3 { text-wrap: balance; }
+main.faq section > p { max-width: 54ch; }
