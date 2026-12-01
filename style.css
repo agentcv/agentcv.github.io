@@ -169,3 +169,16 @@ footer.site .in { max-width: 760px; margin: 0 auto; padding: 20px; font-size: .9
 footer.site a { display: inline-block; padding: 6px 0; }
 
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+/* Nav: the two setup links and the demo are buttons; the rest stay text links (John, 2026-12-01) */
+nav.site { align-items: center; gap: 4px 12px; font-size: .9rem; }
+header.site .in { gap: 8px 16px; }
+nav.site a.navbtn { padding: 5px 10px; border: 1.5px solid var(--deep-ink); border-radius: 8px; color: var(--deep-ink); font-weight: 600; }
+nav.site a.navbtn.primary { background: var(--deep-ink); color: var(--deep); }
+nav.site a.navbtn:hover { text-decoration: none; background: var(--deep-ink); color: var(--deep); }
+nav.site a.navbtn.primary:hover { background: transparent; color: var(--deep-ink); }
+nav.site a.navbtn[aria-current="page"] { text-decoration: none; outline: 2px solid var(--deep-ink); outline-offset: 2px; }
+@media (max-width: 640px) {
+  .js-nav nav.site.open { align-items: stretch; }
+  .js-nav nav.site.open a.navbtn { margin: 8px 0 0; padding: 12px; border-top: 1.5px solid var(--deep-ink); text-align: center; }
+  .js-nav nav.site.open a.navbtn + a:not(.navbtn) { margin-top: 8px; }
+}
