@@ -70,6 +70,17 @@ kbd { font-family: var(--mono); font-size: .85em; border: 1px solid var(--line);
 .card .tag { font: 600 .75rem/1 var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
 .card p { color: var(--muted); }
 .card .btn { margin-top: auto; align-self: flex-start; }
+/* Homepage setup options: three in a row on desktop (wider than the text column), compact cards on phones */
+@media (min-width: 900px) {
+  .pick.three { --w: min(980px, calc(100vw - 40px)); width: var(--w); margin-left: calc(50% - var(--w) / 2); grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 640px) {
+  .pick.three { gap: 10px; }
+  .pick.three .card { padding: 14px 16px; gap: 6px; }
+  .pick.three .card h3 { font-size: 1.05rem; margin: 0; }
+  .pick.three .card p { font-size: .92rem; line-height: 1.45; }
+  .pick.three .card .btn { margin-top: 4px; }
+}
 .btn { display: inline-block; padding: 11px 18px; border-radius: 8px; font-weight: 600; text-decoration: none; border: 1.5px solid var(--accent); color: var(--accent); background: transparent; font: inherit; font-weight: 600; cursor: pointer; }
 .btn.primary { background: var(--accent); color: var(--accent-ink); }
 
