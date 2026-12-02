@@ -3,20 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Set up agentCV with Claude Cowork</title>
-<meta name="description" content="Step-by-step setup for agentCV in Claude Cowork, the Claude desktop app's file mode.">
+<title>Set up agentCV with Claude</title>
+<meta name="description" content="Step-by-step setup for agentCV in Claude Code, the Code tab of the Claude desktop app.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="agentCV">
-<meta property="og:title" content="Set up agentCV with Claude Cowork">
-<meta property="og:description" content="Step-by-step setup for agentCV in Claude Cowork, the Claude desktop app&#x27;s file mode.">
+<meta property="og:title" content="Set up agentCV with Claude">
+<meta property="og:description" content="Step-by-step setup for agentCV in Claude Code, the Code tab of the Claude desktop app.">
 <meta property="og:url" content="https://agentcv.github.io/claude.html">
 <meta property="og:image" content="https://agentcv.github.io/assets/demo-dashboard.png">
 <meta property="og:image:width" content="1600">
 <meta property="og:image:height" content="1000">
 <meta property="og:image:alt" content="The agentCV dashboard, shown with made-up demo data">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Set up agentCV with Claude Cowork">
-<meta name="twitter:description" content="Step-by-step setup for agentCV in Claude Cowork, the Claude desktop app&#x27;s file mode.">
+<meta name="twitter:title" content="Set up agentCV with Claude">
+<meta name="twitter:description" content="Step-by-step setup for agentCV in Claude Code, the Code tab of the Claude desktop app.">
 <meta name="twitter:image" content="https://agentcv.github.io/assets/demo-dashboard.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d5fd1'/%3E%3Ctext x='32' y='43' font-family='Arial' font-weight='700' font-size='30' fill='white' text-anchor='middle'%3ECV%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -41,8 +41,8 @@
 
 <main id="main">
   <section>
-    <h1>Set up agentCV with Claude Cowork</h1>
-    <p class="lede">Cowork is the mode of the Claude desktop app that works with files on your computer. agentCV was built and tested here. agentCV itself is shared as a free resource, no catch; you just need your own Claude plan.</p>
+    <h1>Set up agentCV with Claude</h1>
+    <p class="lede">agentCV was built and tested in Claude Code, using the <strong>Code</strong> tab of the Claude desktop app. That's the setup below. Cowork, the app's other way of working with files, should work too, but it hasn't been tested end to end yet. agentCV itself is shared as a free resource, no catch; you just need your own Claude plan.</p>
   </section>
 
   <section aria-labelledby="need">
@@ -59,7 +59,7 @@
     <ol class="steps" role="list">
       <li><div>
         <h3>Install the Claude desktop app</h3>
-        <p>Download it from <a href="https://claude.com/download">claude.com/download</a>, sign in, and switch from <strong>Chat</strong> to <strong>Cowork</strong> at the top of the app.</p>
+        <p>Download it from <a href="https://claude.com/download">claude.com/download</a>, sign in, and open the <strong>Code</strong> tab. You don't need to know how to code: you'll talk to it in plain language, like a chat.</p>
       </div></li>
       <li><div>
         <h3>Download agentCV</h3>
@@ -72,8 +72,8 @@
         <p>On your LinkedIn profile page, select <strong>More</strong>, then <strong>Save to PDF</strong>. Put that PDF, and your current resume if you have one, in <code>agentcv/profile/materials/</code>.</p>
       </div></li>
       <li><div>
-        <h3>Open the folder in Cowork</h3>
-        <p>Start a new task, choose <strong>Use an existing folder</strong> (the wording may vary) and pick your <code>agentcv</code> folder. When Claude asks for access, allow <strong>this folder only</strong>.</p>
+        <h3>Open the folder in the Code tab</h3>
+        <p>Start a new session and choose your <code>agentcv</code> folder (the wording may vary). Claude asks before it runs a command or changes a file. Read each request; it should only touch this folder.</p>
       </div></li>
       <li><div>
         <h3>Paste the starter prompt</h3>
@@ -84,7 +84,7 @@
         </div>
       </div></li>
     </ol>
-    <p class="note">The app's layout changes from time to time. If a step doesn't match what you see, Anthropic's <a href="https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork">Get started with Cowork</a> guide has the current version.</p>
+    <p class="note">The app's layout changes from time to time. If a step doesn't match what you see, Anthropic's <a href="https://claude.com/claude-code">Claude Code</a> page links to the current guides.</p>
   </section>
 
   <section aria-labelledby="next">
@@ -96,12 +96,17 @@
       <li><strong>LinkedIn:</strong> it writes matching LinkedIn copy for you to paste in. It never edits LinkedIn itself.</li>
       <li><strong>Targets:</strong> it asks what roles, industries, pay and location you want, then builds your job board list and runs the first search.</li>
     </ol>
-    <p>After that, open the same folder each day and say <strong>"start my morning."</strong> Say <strong>"done for today"</strong> when you finish.</p>
+    <p>After that, open the same folder each day and say <strong>"start the day."</strong> Say <strong>"done for today"</strong> when you finish.</p>
+  </section>
+
+  <section aria-labelledby="cowork">
+    <h2 id="cowork">Using Cowork instead?</h2>
+    <p>It should work: switch from <strong>Chat</strong> to <strong>Cowork</strong>, choose the <code>agentcv</code> folder, allow <strong>this folder only</strong>, and paste the same starter prompt. We haven't tested every step there yet (job board searches and the dashboard especially). If something breaks, <a href="feedback.html">tell us</a>. Anthropic's <a href="https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork">Get started with Cowork</a> guide covers the app.</p>
   </section>
 
   <section aria-labelledby="term">
     <h2 id="term">Prefer the terminal?</h2>
-    <p><a href="https://claude.com/claude-code">Claude Code</a> works too. Open a terminal in the <code>agentcv</code> folder, run <code>claude</code>, and paste the same starter prompt.</p>
+    <p>Claude Code also runs in a terminal. Open a terminal in the <code>agentcv</code> folder, run <code>claude</code>, and paste the same starter prompt.</p>
   </section>
 </main>
 <footer class="site"><div class="in">

@@ -107,7 +107,7 @@ if ($("updates") && D.updates) {
   const uid = i => `upd_${U.date}_${i}`;
   const cta = (c, i, j) => c.href
     ? `<a class="cta${j ? " alt" : ""}" href="${esc(c.href)}"${/^https:/.test(c.href) ? ' target="_blank" rel="noopener"' : ""}>${esc(c.label)}${/^https:/.test(c.href) ? ' <span aria-hidden="true">↗</span>' : ""}</a>`
-    : `<button type="button" class="cta${j ? " alt" : ""}" data-ask="${i}:${j}" title="Copies: ${esc(c.ask)}">${esc(c.label)}</button>`;
+    : `<button type="button" class="cta${j ? " alt" : ""}" data-ask="${i}:${j}" title="${D.demo ? "Sends to the example chat" : "Copies: " + esc(c.ask)}">${esc(c.label)}</button>`;
   const card = (it, i) => `<li class="ui ${it.tone === "info" ? "info" : "act"}">
       <div class="uhead"><span class="kind uk-${esc(it.tone || "act")}">${esc(it.kind)}</span><span class="utitle">${esc(it.title)}</span>${it.from && it.from !== U.date ? `<span class="ufrom">From ${esc(dayName(it.from))}</span>` : ""}${it.tone !== "info" ? `<span class="ubtns"><button type="button" class="udone" data-later="${i}" aria-label="Do later: ${esc(it.title)}">Do later</button><button type="button" class="udone" data-done="${i}" aria-label="Done: ${esc(it.title)}">Done</button></span>` : ""}</div>
       ${it.detail ? `<div class="udetail">${esc(it.detail)}</div>` : ""}
