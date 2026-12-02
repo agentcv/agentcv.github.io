@@ -42,14 +42,40 @@
 <main id="main">
   <section>
     <h1>Set up agentCV with Claude</h1>
-    <p class="lede">agentCV was built and tested in Claude Code, using the <strong>Code</strong> tab of the Claude desktop app. That's the setup below. Cowork, the app's other way of working with files, should work too, but it hasn't been tested end to end yet. agentCV itself is shared as a free resource, no catch; you just need your own Claude plan.</p>
+    <p class="lede">There are two ways to run agentCV, both in the Claude desktop app. Plain <strong>Claude</strong> is the simplest. <strong>Claude Code</strong>, the app's Code tab, has the most power. agentCV was built in Claude Code and tested end to end there; plain Claude was tested with a sample user through setup, job searches, tailored applications, PDFs and the dashboard. agentCV itself is a free resource, no catch; you just need your own Claude plan.</p>
+  </section>
+
+  <section aria-labelledby="which">
+    <h2 id="which">Which one?</h2>
+    <div class="pick">
+      <div class="card" id="app">
+        <span class="tag">Simplest</span>
+        <h3>Claude</h3>
+        <ul>
+          <li>Runs in Claude's own workspace, so it works the same on a Mac or Windows. Nothing else to install.</li>
+          <li>Searches job boards with Claude's browser: it works, but it's slower and uses more of your plan.</li>
+          <li>You check for agentCV updates yourself.</li>
+          <li>Not tested there yet: checking your email for replies.</li>
+        </ul>
+      </div>
+      <div class="card" id="code">
+        <span class="tag">Full power</span>
+        <h3>Claude Code</h3>
+        <ul>
+          <li>Runs everything on your computer: fast job board searches, updates with one click.</li>
+          <li>Reshape agentCV however you like: new steps, new rules, your own tools.</li>
+          <li>Needs Python 3.9 or newer. Tested on a Mac; Windows should work but hasn't been tested yet.</li>
+          <li>Looks more technical, but you still talk to it in plain language.</li>
+        </ul>
+      </div>
+    </div>
   </section>
 
   <section aria-labelledby="need">
     <h2 id="need">What you need</h2>
     <ul>
       <li>A paid Claude plan on your <strong>personal</strong> account: Pro or Max. Don't use a work or school account (Team or Enterprise): your search is private, and your employer may be able to see or keep what's in it.</li>
-      <li>A Mac or Windows computer with Python 3.9 or newer. Macs have it already; on Windows, install it from python.org or the Microsoft Store.</li>
+      <li>For Claude Code only: Python 3.9 or newer. Macs have it already; on Windows, install it from python.org or the Microsoft Store.</li>
       <li>Your LinkedIn profile, saved as a PDF (step 3 shows how).</li>
     </ul>
   </section>
@@ -59,7 +85,7 @@
     <ol class="steps" role="list">
       <li><div>
         <h3>Install the Claude desktop app</h3>
-        <p>Download it from <a href="https://claude.com/download">claude.com/download</a>, sign in, and open the <strong>Code</strong> tab. You don't need to know how to code: you'll talk to it in plain language, like a chat.</p>
+        <p>Download it from <a href="https://claude.com/download">claude.com/download</a> and sign in. You don't need to know how to code: either way, you talk to it in plain language.</p>
       </div></li>
       <li><div>
         <h3>Download agentCV</h3>
@@ -72,8 +98,10 @@
         <p>On your LinkedIn profile page, select <strong>More</strong>, then <strong>Save to PDF</strong>. Put that PDF, and your current resume if you have one, in <code>agentcv/profile/materials/</code>.</p>
       </div></li>
       <li><div>
-        <h3>Open the folder in the Code tab</h3>
-        <p>Start a new session and choose your <code>agentcv</code> folder (the wording may vary). Claude asks before it runs a command or changes a file. Read each request; it should only touch this folder.</p>
+        <h3>Give Claude your folder</h3>
+        <p><strong>Claude:</strong> start a new chat and give Claude access to your <code>agentcv</code> folder, and only that folder.</p>
+        <p><strong>Claude Code:</strong> open the <strong>Code</strong> tab, start a new session and choose your <code>agentcv</code> folder.</p>
+        <p>The wording in the app may vary. Claude asks before it runs a command or changes a file. Read each request; it should only touch this folder.</p>
       </div></li>
       <li><div>
         <h3>Paste the starter prompt</h3>
@@ -84,7 +112,7 @@
         </div>
       </div></li>
     </ol>
-    <p class="note">The app's layout changes from time to time. If a step doesn't match what you see, Anthropic's <a href="https://claude.com/claude-code">Claude Code</a> page links to the current guides.</p>
+    <p class="note">The app's layout changes from time to time. If a step doesn't match what you see, Anthropic's <a href="https://support.claude.com">help center</a> has the current guides.</p>
   </section>
 
   <section aria-labelledby="next">
@@ -96,12 +124,7 @@
       <li><strong>LinkedIn:</strong> it writes matching LinkedIn copy for you to paste in. It never edits LinkedIn itself.</li>
       <li><strong>Targets:</strong> it asks what roles, industries, pay and location you want, then builds your job board list and runs the first search.</li>
     </ol>
-    <p>After that, open the same folder each day and say <strong>"start the day."</strong> Say <strong>"done for today"</strong> when you finish.</p>
-  </section>
-
-  <section aria-labelledby="cowork">
-    <h2 id="cowork">Using Cowork instead?</h2>
-    <p>It should work: switch from <strong>Chat</strong> to <strong>Cowork</strong>, choose the <code>agentcv</code> folder, allow <strong>this folder only</strong>, and paste the same starter prompt. We haven't tested every step there yet (job board searches and the dashboard especially). If something breaks, <a href="feedback.html">tell us</a>. Anthropic's <a href="https://support.claude.com/en/articles/13345190-get-started-with-claude-cowork">Get started with Cowork</a> guide covers the app.</p>
+    <p>After that, open the same folder each day and say <strong>"start the day."</strong> Say <strong>"done for today"</strong> when you finish. Your dashboard opens inside Claude as a private page only you can see.</p>
   </section>
 
   <section aria-labelledby="term">
