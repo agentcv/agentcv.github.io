@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="app.css?v=14">
 </head>
 <body>
-<nav class="demo-top" aria-label="agentCV site"><div class="in"><a class="back" href="../"><span aria-hidden="true">←</span> Back to agentcv.github.io</a><span class="try"><a class="trybtn" href="../claude.html">Set up with Claude</a><a class="trybtn" href="../codex.html">Set up with Codex</a></span></div></nav>
+<nav class="demo-top" aria-label="agentCV site"><div class="in"><a class="back" href="../"><span aria-hidden="true">←</span> Back to agentcv.github.io</a><span class="try"><a class="trybtn" href="../claude.html" data-track="demo-to-setup-claude">Set up with Claude</a><a class="trybtn" href="../codex.html" data-track="demo-to-setup-codex">Set up with Codex</a></span></div></nav>
 <div class="demo-split">
 <aside class="demochat" aria-labelledby="h-chat">
   <div class="chead"><h2 id="h-chat">Example chat</h2><p>agentCV runs as a conversation with Claude. This one is read-only.</p></div>
@@ -77,6 +77,7 @@
 <script>try { localStorage.removeItem("updDone"); } catch (e) {}  /* demo: every visit starts fresh, so cards match the example chat */</script>
 <script src="data.js?v=14"></script>
 <script src="app.js?v=14"></script>
+<script src="../track.js?v=20261202"></script>
 <script src="chat.js?v=14"></script>
 </body>
 </html>

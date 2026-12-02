@@ -14,6 +14,7 @@
       "**agentCV version:** " + (document.getElementById("version").value.trim() || "not given") + "\n\n" +
       (document.getElementById("details").value.trim() || "(no details)") + "\n\n_Sent from agentcv.github.io/feedback_";
     var url = "https://github.com/duprejohn/agentcv/issues/new?title=" + encodeURIComponent("[" + kind + "] " + s) + "&body=" + encodeURIComponent(body);
+    if (window.agentcvCount) window.agentcvCount("feedback-sent");
     window.location.href = url;
   });
 })();

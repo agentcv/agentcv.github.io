@@ -30,12 +30,12 @@
   <a class="brand" href="./">agent<span>CV</span></a>
   <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" hidden><span class="bars" aria-hidden="true"></span><span class="visually-hidden">Menu</span></button>
   <nav class="site" id="site-nav" aria-label="Main">
-    <a class="navbtn" href="demo/">Live demo</a>
+    <a class="navbtn" href="demo/" data-track="demo-open-nav">Live demo</a>
     <a class="navbtn primary" href="claude.html">Set up with Claude</a>
     <a class="navbtn" href="codex.html">Set up with Codex</a>
     <a href="faq.html" aria-current="page">FAQ</a>
     <a href="feedback.html">Feedback</a>
-    <a href="https://github.com/duprejohn/agentcv">GitHub</a>
+    <a href="https://github.com/duprejohn/agentcv" data-track="github">GitHub</a>
   </nav>
 </div></header>
 
@@ -58,6 +58,11 @@
   <section aria-labelledby="which">
     <h2 id="which">Claude or Claude Code: which should I use?</h2>
     <p>Either works. <strong>Claude</strong> (the desktop app) is the simplest: it runs agentCV in Claude's own workspace, so it works the same on a Mac or Windows and you don't install anything else. It searches job boards with its browser, which is slower and uses more of your plan, and you check for updates yourself. <strong>Claude Code</strong> (the app's Code tab) runs everything on your own computer, faster, and lets you customize agentCV however you like. It needs Python, and it's been tested on a Mac; Windows should work but hasn't been tested yet. <a href="claude.html">Setup for both</a>.</p>
+  </section>
+
+  <section aria-labelledby="tracking">
+    <h2 id="tracking">Does this site track me?</h2>
+    <p>Only a little. This site counts page visits and a few button clicks, like Download, with <a href="https://www.goatcounter.com">GoatCounter</a>, so I can see how many people are interested. It uses no cookies and collects no personal data. agentCV itself has no tracking: once you download it, nothing reports back, and your search stays between you and your agent.</p>
   </section>
 
   <section aria-labelledby="built">
@@ -92,6 +97,7 @@
   <span>Not affiliated with Anthropic or OpenAI.</span>
 </div></footer>
 <script src="nav.js?v=20261201"></script>
+<script src="track.js?v=20261202"></script>
 <script src="copy.js?v=20261201"></script>
 </body>
 </html>
