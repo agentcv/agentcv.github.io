@@ -2,26 +2,20 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>if (window.self === window.top) location.replace("index.html#" + (location.pathname.split("/").pop() || "overview.html") + location.hash);  /* demo: pages open inside the chat + dashboard frame */</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jordan's agentCV Dashboard · Roles</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="app.css?v=16">
+<link rel="stylesheet" href="app.css?v=17">
 </head>
 <body>
-<nav class="demo-top" aria-label="agentCV site"><div class="in"><a class="back" href="../"><span aria-hidden="true">←</span> Back to agentcv.github.io</a><span class="try"><a class="trybtn" href="../claude.html" data-track="demo-to-setup-claude">Set up with Claude</a><a class="trybtn" href="../codex.html" data-track="demo-to-setup-codex">Set up with Codex</a></span></div></nav>
-<div class="demo-split chat-after">
-<aside class="demochat" aria-labelledby="h-chat">
-  <div class="chead"><h2 id="h-chat">Example chat</h2><p>The same conversation with Claude runs beside every page. This one is read-only.</p></div>
-  <div class="chatlog" id="chatlog" role="log" aria-live="polite" aria-label="Example conversation between Jordan and Claude" tabindex="0"></div>
-  <p class="cfoot">Same chat on every page. The dashboard is your view; the chat is where you ask.</p>
-</aside>
 <main class="wrap">
   <header>
     <div>
       <h1>Jordan's agentCV Dashboard</h1>
       <p class="sub">Finance coordinator, AP and billing roles in healthcare, education, nonprofits and logistics. Remote or Columbus hybrid, $60K+ target.</p>
-      <nav class="tabs" aria-label="Dashboard pages"><a href="index.html">Overview</a><span class="navsep" aria-hidden="true"></span><span class="steps" role="group" aria-label="Steps: prepare, apply, follow up"><a href="prepare.html" class="step"><span class="stepn" aria-hidden="true">1</span>Prepare</a><span class="chev" aria-hidden="true">›</span><a href="apply.html" class="step"><span class="stepn" aria-hidden="true">2</span>Apply</a><span class="chev" aria-hidden="true">›</span><a href="followups.html" class="step"><span class="stepn" aria-hidden="true">3</span>Follow-ups</a></span><span class="navsep" aria-hidden="true"></span><a href="roles.html" aria-current="page" id="nav-roles">Roles</a><a href="holds.html" id="nav-holds">Holds</a><a href="network.html" id="nav-network">Network</a><a href="resume.html">Resume</a><a href="bio.html">Bio</a></nav>
+      <nav class="tabs" aria-label="Dashboard pages"><a href="overview.html">Overview</a><span class="navsep" aria-hidden="true"></span><span class="steps" role="group" aria-label="Steps: prepare, apply, follow up"><a href="prepare.html" class="step"><span class="stepn" aria-hidden="true">1</span>Prepare</a><span class="chev" aria-hidden="true">›</span><a href="apply.html" class="step"><span class="stepn" aria-hidden="true">2</span>Apply</a><span class="chev" aria-hidden="true">›</span><a href="followups.html" class="step"><span class="stepn" aria-hidden="true">3</span>Follow-ups</a></span><span class="navsep" aria-hidden="true"></span><a href="roles.html" aria-current="page" id="nav-roles">Roles</a><a href="holds.html" id="nav-holds">Holds</a><a href="network.html" id="nav-network">Network</a><a href="resume.html">Resume</a><a href="bio.html">Bio</a></nav>
     </div>
     <div class="stamp" id="stamp"></div>
   </header>
@@ -47,11 +41,8 @@
 
   <footer>Source of truth: <code>pipeline.csv</code>, <code>agencies.csv</code> and <code>outreach.csv</code> in the agentCV folder. Rebuilt with <code>scripts/build_dashboard.py</code> after each session. Coded with Claude.</footer>
 </main>
-</div>
-<script>try { if (!sessionStorage.getItem("demoFresh")) { ["steps-v1", "deckSkipped", "updDone", "roleFilter"].forEach(k => localStorage.removeItem(k)); sessionStorage.setItem("demoFresh", "1"); } } catch (e) {}  /* demo: each visit starts fresh; clicks persist while you move between pages */</script>
-<script src="data.js?v=16"></script>
-<script src="app.js?v=16"></script>
-<script src="../track.js?v=20261202"></script>
-<script src="chat.js?v=16"></script>
+<script src="data.js?v=17"></script>
+<script src="app.js?v=17"></script>
+<script src="../track.js?v=20261203"></script>
 </body>
 </html>

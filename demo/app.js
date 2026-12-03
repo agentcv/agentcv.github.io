@@ -2,6 +2,8 @@
 // Data comes from data.js (window.DATA), written by scripts/build_dashboard.py. Each block only runs if its element is on the page.
 (() => {
 const D = window.DATA || {};
+// Demo: the example chat lives in the frame around these pages (demo/index.html)
+const demoChat = () => { try { return window.demoChat || (window.parent !== window && window.parent.demoChat) || null; } catch (e) { return null; } };
 const TODAY = D.today || new Date().toISOString().slice(0, 10);
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -718,7 +720,7 @@ if ($("ap-cur") || $("pp-review") || $("fu-groups")) {
     const d = b.dataset;
     const flash = (el, t) => { if (el) { el.textContent = t; setTimeout(() => { el.textContent = ""; }, 4000); } };
     const copy = (t, ask) => { try { navigator.clipboard.writeText(t); } catch (x) {} flash(b.parentElement.querySelector(".copied"), ask ? `Copied “${t}”. Paste it into the chat.` : `Copied ${t}`); };
-    if (d.ask && D.demo && window.demoChat) { window.demoChat.ask(d.ask); flash(b.parentElement.querySelector(".copied"), "Sent to the example chat."); }
+    if (d.ask && D.demo && demoChat()) { demoChat().ask(d.ask); flash(b.parentElement.querySelector(".copied"), "Sent to the example chat."); }
     else if (d.ask) copy(d.ask, true);
     else if (d.copy) copy(d.copy, false);
     else if (d.aSet) { const [id, s] = d.aSet.split(":"); const r = byId(id); if (r) write("apply", r, {status: s}); }
@@ -726,7 +728,7 @@ if ($("ap-cur") || $("pp-review") || $("fu-groups")) {
     else if (d.pSet) { const [id, s] = d.pSet.split(":"); const r = byId(id); if (r) { changing = null; write("prepare", r, {status: s}); } }
     else if (d.pChg) { changing = d.pChg; draw(); const t = $("note-" + d.pChg); if (t) t.focus(); }
     else if (d.pCancelchg) { changing = null; draw(); }
-    else if (d.pSendchg) { const t = $("note-" + d.pSendchg).value.trim(); if (!t) { $("note-" + d.pSendchg).focus(); return; } const r = byId(d.pSendchg); changing = null; write("prepare", r, {status: "changes", note: t}); if (D.demo && window.demoChat) window.demoChat.ask(`Changes for kit ${r.id}: ${t}`); }
+    else if (d.pSendchg) { const t = $("note-" + d.pSendchg).value.trim(); if (!t) { $("note-" + d.pSendchg).focus(); return; } const r = byId(d.pSendchg); changing = null; write("prepare", r, {status: "changes", note: t}); if (D.demo && demoChat()) demoChat().ask(`Changes for kit ${r.id}: ${t}`); }
     else if (d.fuDis) { const r = W.followups.find(x => x.id === d.fuDis); if (r) fuWrite([r], true); }
     else if (d.fuUndo) { const r = W.followups.find(x => x.id === d.fuUndo); if (r) fuWrite([r], false); }
     else if (d.fuAll) { const l = W._groups[+d.fuAll][1].filter(r => !fuGone(r)); if (l.length) fuWrite(l, true); }
@@ -737,7 +739,7 @@ if ($("ap-cur") || $("pp-review") || $("fu-groups")) {
       const ids = sorted(W.build.filter(r => st.sel[r.id] && !pStat(r.id))).map(r => r.id);
       if (!ids.length) { flash($("pp-buildmsg"), "Select at least one role first."); return; }
       const t = `Build kits for ${ids.join(", ")}`;
-      if (D.demo && window.demoChat) { window.demoChat.ask(t); flash($("pp-buildmsg"), "Sent to the example chat."); return; }
+      if (D.demo && demoChat()) { demoChat().ask(t); flash($("pp-buildmsg"), "Sent to the example chat."); return; }
       try { navigator.clipboard.writeText(t); } catch (x) {}
       flash($("pp-buildmsg"), `Copied “${t}”. Paste it into the chat.`);
     }

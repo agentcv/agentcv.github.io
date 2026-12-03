@@ -3,83 +3,54 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Jordan's agentCV Dashboard</title>
+<title>agentCV live demo: Jordan's dashboard and chat</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="app.css?v=16">
+<link rel="stylesheet" href="app.css?v=17">
 </head>
-<body>
+<body class="shellpage">
 <nav class="demo-top" aria-label="agentCV site"><div class="in"><a class="back" href="../"><span aria-hidden="true">←</span> Back to agentcv.github.io</a><span class="try"><a class="trybtn" href="../claude.html" data-track="demo-to-setup-claude">Set up with Claude</a><a class="trybtn" href="../codex.html" data-track="demo-to-setup-codex">Set up with Codex</a></span></div></nav>
-<div class="demo-split">
-<aside class="demochat" aria-labelledby="h-chat">
-  <div class="chead"><h2 id="h-chat">Example chat</h2><p>The same conversation with Claude runs beside every page. This one is read-only.</p></div>
-  <div class="chatlog" id="chatlog" role="log" aria-live="polite" aria-label="Example conversation between Jordan and Claude" tabindex="0"></div>
-  <p class="cfoot">Try a button in Updates: it shows up here.</p>
-</aside>
-<main class="wrap">
-  <header>
-    <div>
-      <h1>Jordan's agentCV Dashboard</h1>
-      
-      <nav class="tabs" aria-label="Dashboard pages"><a href="index.html" aria-current="page">Overview</a><span class="navsep" aria-hidden="true"></span><span class="steps" role="group" aria-label="Steps: prepare, apply, follow up"><a href="prepare.html" class="step"><span class="stepn" aria-hidden="true">1</span>Prepare</a><span class="chev" aria-hidden="true">›</span><a href="apply.html" class="step"><span class="stepn" aria-hidden="true">2</span>Apply</a><span class="chev" aria-hidden="true">›</span><a href="followups.html" class="step"><span class="stepn" aria-hidden="true">3</span>Follow-ups</a></span><span class="navsep" aria-hidden="true"></span><a href="roles.html" id="nav-roles">Roles</a><a href="holds.html" id="nav-holds">Holds</a><a href="network.html" id="nav-network">Network</a><a href="resume.html">Resume</a><a href="bio.html">Bio</a></nav>
-    </div>
-    <div class="stamp" id="stamp"></div>
-  </header>
-  <p class="demo-note" role="note"><b>Demo with made-up data.</b> Jordan Lee and every company, person and agency here are fictional. In your own copy, these buttons save to your dashboard and your agent picks them up.</p>
-
-  <section aria-labelledby="h-upd" id="upd-sec">
-    <h2 id="h-upd">Updates</h2>
-    <div id="updates"></div>
-  </section>
-
-  <section aria-labelledby="h-profile">
-    <h2 id="h-profile">Search criteria</h2>
-    <div class="profile">
-      <div class="profgrid main" id="profile"></div>
-      <button type="button" class="reveal" id="prof-toggle" aria-expanded="false" aria-controls="prof-full">Show all criteria</button>
-      <div class="proffull" id="prof-full" hidden>
-        <div class="profgrid" id="profile-more"></div>
-      </div>
-      <div class="queued" id="queued" aria-live="polite" hidden></div>
-    </div>
-  </section>
-
-  <section aria-labelledby="h-funnel">
-    <h2 id="h-funnel">Pipeline</h2>
-    <div class="funnel" id="funnel"></div>
-  </section>
-
-  <section aria-labelledby="h-flow">
-    <h2 id="h-flow">Field report</h2>
-    <div class="flowwrap"><svg id="flow" viewBox="0 -12 1000 174" role="img" aria-labelledby="flow-desc"><desc id="flow-desc"></desc></svg></div>
-    <div class="flowkey"><span><i style="background:var(--good)"></i>Moving forward</span><span><i style="background:var(--idle)"></i>Waiting, held, closed or not moving forward</span></div>
-  </section>
-
-  <section aria-labelledby="h-hot">
-    <h2 id="h-hot">Active conversations</h2>
-    <ul class="hot" id="hot"></ul>
-    <p class="more"><a href="roles.html">All roles →</a></p>
-  </section>
-
-  <section aria-labelledby="h-act">
-    <h2 id="h-act">On deck</h2>
-    <ul class="deck" id="deck"></ul>
-  </section>
-
-  <section aria-labelledby="h-ag">
-    <h2 id="h-ag">Agency outreach</h2>
-    <div class="agprog" id="agprog" role="group" aria-label="Agency outreach progress"></div>
-    <p class="more"><a href="network.html">All agencies and outreach →</a></p>
-  </section>
-
-  <footer>Source of truth: <code>pipeline.csv</code>, <code>agencies.csv</code> and <code>outreach.csv</code> in the agentCV folder. Rebuilt with <code>scripts/build_dashboard.py</code> after each session. Coded with Claude.</footer>
-</main>
+<div class="shelltabs" role="group" aria-label="Show">
+  <button type="button" id="st-chat" aria-pressed="true">Chat<span class="stdot" id="st-dot" hidden><span class="sr"> (new reply)</span></span></button>
+  <button type="button" id="st-dash" aria-pressed="false">Dashboard</button>
 </div>
-<script>try { if (!sessionStorage.getItem("demoFresh")) { ["steps-v1", "deckSkipped", "updDone", "roleFilter"].forEach(k => localStorage.removeItem(k)); sessionStorage.setItem("demoFresh", "1"); } } catch (e) {}  /* demo: each visit starts fresh; clicks persist while you move between pages */</script>
-<script>try { localStorage.removeItem("updDone"); } catch (e) {}  /* demo: Updates start fresh, matching the example chat */</script>
-<script src="data.js?v=16"></script>
-<script src="app.js?v=16"></script>
-<script src="../track.js?v=20261202"></script>
-<script src="chat.js?v=16"></script>
+<div class="shell" id="shell" data-show="chat">
+  <aside class="demochat" aria-labelledby="h-chat">
+    <div class="chead"><h1 id="h-chat">Example chat</h1><p>agentCV is one conversation with Claude, with your dashboard beside it. This chat is read-only.</p></div>
+    <div class="chatlog" id="chatlog" role="log" aria-live="polite" aria-label="Example conversation between Jordan and Claude" tabindex="0"></div>
+    <p class="cfoot" id="cfoot">Try a button on the dashboard: it shows up here.</p>
+  </aside>
+  <section class="dashpane" aria-label="Jordan's dashboard">
+    <iframe id="dash" title="Jordan's agentCV dashboard (demo)" src="overview.html"></iframe>
+  </section>
+</div>
+<script>
+// Demo frame: chat on the left stays put while the dashboard pages load beside it, like agentCV in the Claude app.
+// Each visit starts fresh. The URL hash names the dashboard page, so links like demo/#roles.html work.
+try { ["steps-v1", "deckSkipped", "updDone", "roleFilter"].forEach(k => localStorage.removeItem(k)); } catch (e) {}
+(() => {
+  const f = document.getElementById("dash"), shell = document.getElementById("shell");
+  const ok = p => /^[a-z]+\.html(#[\w-]+)?$/.test(p);
+  const start = decodeURIComponent(location.hash.slice(1));
+  if (ok(start) && start !== "overview.html") f.src = start;
+  const HINT = {"overview.html": "Try a button in Updates: it shows up here.", "prepare.html": "Try Open kit folder, Needs changes or Build: it shows up here.",
+    "apply.html": "Try Open kit folder or Mark as done: it shows up here.", "followups.html": "Try Ask for an outline or Dismiss: it shows up here."};
+  f.addEventListener("load", () => {
+    let page = "overview.html";
+    try { page = f.contentWindow.location.pathname.split("/").pop() + f.contentWindow.location.hash; } catch (e) {}
+    history.replaceState(null, "", page === "overview.html" ? location.pathname : "#" + page);
+    document.getElementById("cfoot").textContent = HINT[page.split("#")[0]] || "Same chat on every page. The dashboard is your view; the chat is where you ask.";
+  });
+  // Phones: one pane at a time
+  const tabs = {chat: document.getElementById("st-chat"), dash: document.getElementById("st-dash")};
+  const showPane = which => { shell.dataset.show = which; tabs.chat.setAttribute("aria-pressed", which === "chat"); tabs.dash.setAttribute("aria-pressed", which === "dash"); if (which === "chat") document.getElementById("st-dot").hidden = true; };
+  tabs.chat.addEventListener("click", () => showPane("chat"));
+  tabs.dash.addEventListener("click", () => showPane("dash"));
+  window.demoShell = {showPane, narrow: () => window.matchMedia("(max-width: 899px)").matches, ping: () => { if (shell.dataset.show !== "chat") document.getElementById("st-dot").hidden = false; }};
+})();
+</script>
+<script src="data.js?v=17"></script>
+<script src="chat.js?v=17"></script>
+<script src="../track.js?v=20261203"></script>
 </body>
 </html>

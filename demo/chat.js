@@ -1,7 +1,7 @@
-// Demo only: a read-only example chat beside every dashboard page, showing that agentCV runs as one conversation with
-// Claude while you move between pages. The morning exchange is static. Buttons that would copy a request (Updates, Open
-// kit folder, Ask for an outline, Build kits) post it here instead, with a canned reply. Dashboard clicks that your agent
-// syncs later (Approve, Mark as done, Dismiss...) show as a small note. The conversation lasts for the visit (sessionStorage).
+// Demo only: the example chat in the demo frame (index.html), beside the dashboard pages in an iframe, like agentCV
+// in the Claude app: one conversation while you page through the dashboard. The morning exchange is static. Buttons
+// that would copy a request (Updates, Open kit folder, Ask for an outline, Build kits) post it here instead, with a
+// canned reply. Dashboard clicks your agent syncs later (Approve, Mark as done, Dismiss...) show as a short note.
 (() => {
   const log = document.getElementById("chatlog");
   if (!log) return;
@@ -25,17 +25,10 @@
       "A <b>Copperline</b> role is waiting on the 2-per-company rule."]) +
       p("Crescent Valley isn't moving forward; I recorded it. The dashboard is up to date. Use its buttons, or just tell me what to do."));
 
-  const KEY = "demoChatLog";
-  let saved = [];
-  try { saved = JSON.parse(sessionStorage.getItem(KEY) || "[]"); } catch (e) {}
-  log.innerHTML = MORNING + saved.join("");
-  if (saved.length) log.scrollTop = log.scrollHeight;
-  const keep = html => { saved.push(html); try { sessionStorage.setItem(KEY, JSON.stringify(saved.slice(-40))); } catch (e) {} };
-  const add = html => { log.insertAdjacentHTML("beforeend", html); keep(html); };
-  const show = () => {
-    log.scrollTo({top: log.scrollHeight, behavior: calm ? "auto" : "smooth"});
-    if (!window.matchMedia("(min-width: 1200px)").matches) log.closest(".demochat").scrollIntoView({block: "nearest", behavior: calm ? "auto" : "smooth"});  // stacked layout: show the reply
-  };
+  log.innerHTML = MORNING;
+  const S = window.demoShell || {showPane() {}, narrow: () => false, ping() {}};
+  const add = html => log.insertAdjacentHTML("beforeend", html);
+  const show = () => log.scrollTo({top: log.scrollHeight, behavior: calm ? "auto" : "smooth"});
 
   const FIXED = {
     "Outline a reply to Northgate accepting Thursday at 2:00": p("Here's an outline. You write it, in your own words:") + ul([
@@ -44,7 +37,7 @@
       "<b>Points:</b> thanks for moving you forward · Thursday at 2:00 works · ask whether it's video or phone, and who you'll meet",
       "<b>Close:</b> you look forward to it"]) + p("Once it's booked, I'll add it to your pipeline and build the prep sheet."),
     "Build a prep sheet for the Northgate hiring manager interview": p("Saved <code>interviews/northgate-hm.md</code>: what the hiring manager is likely testing, your superpower and growth edge for this role, six likely questions matched to your stories, and four questions to ask.") + p("One gap: no story yet for your grant budgets bullet, which this role cares about most. Want to build it together before Thursday?"),
-    "Build kits for the new fit 3+ leads": p("Built kits for the new leads. Each folder has a tailored resume, a cover letter, a changelog of every change from your primary resume, and an apply kit.") + p(`Nothing is sent. Review each one on the <a href="prepare.html">Prepare</a> page, then submit it yourself from <a href="apply.html">Apply</a>. One suggestion: two top bullets have no story behind them yet. Want to talk one through? It's optional.`),
+    "Build kits for the new fit 3+ leads": p("Built kits for the new leads. Each folder has a tailored resume, a cover letter, a changelog of every change from your primary resume, and an apply kit.") + p(`Nothing is sent. Review each one on the <a href="prepare.html" target="dash">Prepare</a> page, then submit it yourself from <a href="apply.html" target="dash">Apply</a>. One suggestion: two top bullets have no story behind them yet. Want to talk one through? It's optional.`),
     "Outline heads-up emails to my two references for Larkspur": p("Outline for each reference. Write them in your own voice:") + ul([
       "<b>To:</b> Elena Ruiz, and the second reference you pick",
       "<b>Goal:</b> a heads-up that Larkspur may call this week",
@@ -69,7 +62,7 @@
     }
     if ((m = text.match(/^Build kits for (.+)/))) {
       const ids = m[1].split(/,\s*/), names = ids.map(id => (W.build.find(r => r.id === id) || {}).company).filter(Boolean);
-      return p(`Built ${ids.length === 1 ? "a kit" : ids.length + " kits"}${names.length ? " for " + names.map(n => `<b>${esc(n)}</b>`).join(", ") : ""}: tailored resume, cover letter, changelog and apply kit.`) + p(`They're on <a href="prepare.html">Prepare</a> to review. Nothing is sent.`);
+      return p(`Built ${ids.length === 1 ? "a kit" : ids.length + " kits"}${names.length ? " for " + names.map(n => `<b>${esc(n)}</b>`).join(", ") : ""}: tailored resume, cover letter, changelog and apply kit.`) + p(`They're on <a href="prepare.html" target="dash">Prepare</a> to review. Nothing is sent.`);
     }
     if ((m = text.match(/^Changes for kit (\d{3}): /))) {
       const k = W.kits.find(x => x.id === m[1]) || {};
@@ -82,42 +75,53 @@
   const ask = text => {
     if (busy || !text) return;
     busy = true;
+    if (S.narrow()) S.showPane("chat");  // phones: show the reply
     add(user(text));
     const wait = calm ? 0 : 700;
     if (wait) log.insertAdjacentHTML("beforeend", `<div class="cm bot typing" aria-hidden="true"><span class="who">Claude</span><p>Working on it…</p></div>`);
     show();
     setTimeout(() => { log.querySelector(".typing")?.remove(); add(bot(reply(text))); show(); busy = false; }, wait);
   };
-  // app.js calls this in the demo instead of copying a request to the clipboard
+  // app.js (inside the frame) calls this in the demo instead of copying a request to the clipboard
   window.demoChat = {ask};
 
-  // Updates (Overview): post the card's request here and close the card once all its requests are used
-  const used = {};
-  document.addEventListener("click", e => {
-    const b = e.target.closest("#updates button[data-ask]");
-    if (!b) return;
-    e.stopImmediatePropagation(); e.preventDefault();
-    if (busy) return;
-    const [i, j] = b.dataset.ask.split(":").map(Number);
-    const text = (D.updates.items[i].ctas || [])[j]?.ask;
-    if (!text) return;
-    ask(text);
-    (used[i] = used[i] || new Set()).add(j);
-    const asks = (D.updates.items[i].ctas || []).filter(c => c.ask).length;
-    if (used[i].size >= asks) setTimeout(() => document.querySelector(`#updates button[data-done="${i}"]`)?.click(), calm ? 0 : 750);
-  }, true);
+  // Listeners go on each dashboard page as it loads in the frame
+  const attach = doc => {
 
-  // Dashboard clicks your agent syncs later: a small note, so the loop between page and chat is visible
-  const byId = id => W.kits.concat(W.build, W.followups).find(r => r.id === id) || {};
-  const SYNC = " Claude applies it at your next “start the day.”";
-  document.addEventListener("click", e => {
-    const b = e.target.closest(".ap button"); if (!b) return;
-    const d = b.dataset; let t = "";
-    if (d.pSet) { const [id, s] = d.pSet.split(":"); t = `${s === "approved" ? "Approved" : "Marked do not apply:"} ${esc(byId(id).company)} kit ${id}.`; }
-    else if (d.aSet) { const [id, s] = d.aSet.split(":"); t = s === "applied" ? `Marked ${esc(byId(id).company)} ${id} as applied. Its kit moves to submitted and the pipeline updates.` : `Marked do not apply: ${esc(byId(id).company)} ${id}.`; }
-    else if (d.aPush) t = `Pushed ${esc(byId(d.aPush).company)} ${d.aPush} to a later batch.`;
-    else if (d.fuDis) t = `Dismissed the follow-up for ${esc(byId(d.fuDis).company)} ${d.fuDis}.`;
-    else if (d.fuAll) t = "Dismissed a group of follow-ups.";
-    if (t) setTimeout(() => { add(note(`<b>Saved on your dashboard:</b> ${t}${SYNC}`)); show(); }, 0);
-  }, true);  // capture: read the button before the page redraws it
+    // Updates (Overview): post the card's request here and close the card once all its requests are used
+    const used = {};
+    doc.addEventListener("click", e => {
+      const b = e.target.closest("#updates button[data-ask]");
+      if (!b) return;
+      e.stopImmediatePropagation(); e.preventDefault();
+      if (busy) return;
+      const [i, j] = b.dataset.ask.split(":").map(Number);
+      const text = (D.updates.items[i].ctas || [])[j]?.ask;
+      if (!text) return;
+      ask(text);
+      (used[i] = used[i] || new Set()).add(j);
+      const asks = (D.updates.items[i].ctas || []).filter(c => c.ask).length;
+      if (used[i].size >= asks) setTimeout(() => doc.querySelector(`#updates button[data-done="${i}"]`)?.click(), calm ? 0 : 750);
+    }, true);
+
+    // Dashboard clicks your agent syncs later: a small note, so the loop between page and chat is visible
+    const byId = id => W.kits.concat(W.build, W.followups).find(r => r.id === id) || {};
+    const SYNC = " Claude applies it at your next “start the day.”";
+    doc.addEventListener("click", e => {
+      const b = e.target.closest(".ap button"); if (!b) return;
+      const d = b.dataset; let t = "";
+      if (d.pSet) { const [id, s] = d.pSet.split(":"); t = `${s === "approved" ? "Approved" : "Marked do not apply:"} ${esc(byId(id).company)} kit ${id}.`; }
+      else if (d.aSet) { const [id, s] = d.aSet.split(":"); t = s === "applied" ? `Marked ${esc(byId(id).company)} ${id} as applied. Its kit moves to submitted and the pipeline updates.` : `Marked do not apply: ${esc(byId(id).company)} ${id}.`; }
+      else if (d.aPush) t = `Pushed ${esc(byId(d.aPush).company)} ${d.aPush} to a later batch.`;
+      else if (d.fuDis) t = `Dismissed the follow-up for ${esc(byId(d.fuDis).company)} ${d.fuDis}.`;
+      else if (d.fuAll) t = "Dismissed a group of follow-ups.";
+      if (t) setTimeout(() => { add(note(`<b>Saved on your dashboard:</b> ${t}${SYNC}`)); show(); S.ping(); }, 0);
+    }, true);  // capture: read the button before the page redraws it
+  };
+  const frame = document.getElementById("dash");
+  if (frame) {
+    const hook = () => { try { attach(frame.contentDocument); } catch (e) {} };
+    frame.addEventListener("load", hook);
+    if (frame.contentDocument && frame.contentDocument.readyState === "complete") hook();
+  } else attach(document);
 })();
