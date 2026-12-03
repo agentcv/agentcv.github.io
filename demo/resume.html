@@ -6,7 +6,7 @@
 <title>Jordan's agentCV Dashboard · Resume</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="app.css?v=9">
+<link rel="stylesheet" href="app.css?v=15">
 </head>
 <body>
 <nav class="demo-top" aria-label="agentCV site"><div class="in"><a class="back" href="../"><span aria-hidden="true">←</span> Back to agentcv.github.io</a><span class="try"><a class="trybtn" href="../claude.html">Set up with Claude</a><a class="trybtn" href="../codex.html">Set up with Codex</a></span></div></nav>
@@ -15,7 +15,7 @@
     <div>
       <h1>Jordan's agentCV Dashboard</h1>
       <p class="sub">Finance coordinator, AP and billing roles in healthcare, education, nonprofits and logistics. Remote or Columbus hybrid, $60K+ target.</p>
-      <nav class="tabs" aria-label="Dashboard pages"><a href="index.html">Overview</a><a href="roles.html" id="nav-roles">Roles</a><a href="network.html" id="nav-network">Network</a><a href="resume.html" aria-current="page">Resume</a><a href="bio.html">Bio</a></nav>
+      <nav class="tabs" aria-label="Dashboard pages"><a href="index.html">Overview</a><span class="navsep" aria-hidden="true"></span><span class="steps" role="group" aria-label="Steps: prepare, apply, follow up"><a href="prepare.html" class="step"><span class="stepn" aria-hidden="true">1</span>Prepare</a><span class="chev" aria-hidden="true">›</span><a href="apply.html" class="step"><span class="stepn" aria-hidden="true">2</span>Apply</a><span class="chev" aria-hidden="true">›</span><a href="followups.html" class="step"><span class="stepn" aria-hidden="true">3</span>Follow-ups</a></span><span class="navsep" aria-hidden="true"></span><a href="roles.html" id="nav-roles">Roles</a><a href="holds.html" id="nav-holds">Holds</a><a href="network.html" id="nav-network">Network</a><a href="resume.html" aria-current="page">Resume</a><a href="bio.html">Bio</a></nav>
     </div>
     <div class="stamp" id="stamp"></div>
   </header>
@@ -30,8 +30,9 @@
 
   <footer>Source of truth: <code>pipeline.csv</code>, <code>agencies.csv</code> and <code>outreach.csv</code> in the agentCV folder. Rebuilt with <code>scripts/build_dashboard.py</code> after each session. Coded with Claude.</footer>
 </main>
-<script src="data.js?v=9"></script>
-<script src="app.js?v=9"></script>
+<script>try { if (!sessionStorage.getItem("demoFresh")) { ["steps-v1", "deckSkipped", "updDone", "roleFilter"].forEach(k => localStorage.removeItem(k)); sessionStorage.setItem("demoFresh", "1"); } } catch (e) {}  /* demo: each visit starts fresh; clicks persist while you move between pages */</script>
+<script src="data.js?v=15"></script>
+<script src="app.js?v=15"></script>
 <script src="../track.js?v=20261202"></script>
 </body>
 </html>

@@ -6,7 +6,7 @@
 <title>Jordan's agentCV Dashboard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="app.css?v=14">
+<link rel="stylesheet" href="app.css?v=15">
 </head>
 <body>
 <nav class="demo-top" aria-label="agentCV site"><div class="in"><a class="back" href="../"><span aria-hidden="true">←</span> Back to agentcv.github.io</a><span class="try"><a class="trybtn" href="../claude.html" data-track="demo-to-setup-claude">Set up with Claude</a><a class="trybtn" href="../codex.html" data-track="demo-to-setup-codex">Set up with Codex</a></span></div></nav>
@@ -20,13 +20,14 @@
   <header>
     <div>
       <h1>Jordan's agentCV Dashboard</h1>
-      <nav class="tabs" aria-label="Dashboard pages"><a href="index.html" aria-current="page">Overview</a><a href="roles.html" id="nav-roles">Roles</a><a href="network.html" id="nav-network">Network</a><a href="resume.html">Resume</a><a href="bio.html">Bio</a></nav>
+      
+      <nav class="tabs" aria-label="Dashboard pages"><a href="index.html" aria-current="page">Overview</a><span class="navsep" aria-hidden="true"></span><span class="steps" role="group" aria-label="Steps: prepare, apply, follow up"><a href="prepare.html" class="step"><span class="stepn" aria-hidden="true">1</span>Prepare</a><span class="chev" aria-hidden="true">›</span><a href="apply.html" class="step"><span class="stepn" aria-hidden="true">2</span>Apply</a><span class="chev" aria-hidden="true">›</span><a href="followups.html" class="step"><span class="stepn" aria-hidden="true">3</span>Follow-ups</a></span><span class="navsep" aria-hidden="true"></span><a href="roles.html" id="nav-roles">Roles</a><a href="holds.html" id="nav-holds">Holds</a><a href="network.html" id="nav-network">Network</a><a href="resume.html">Resume</a><a href="bio.html">Bio</a></nav>
     </div>
     <div class="stamp" id="stamp"></div>
   </header>
   <p class="demo-note" role="note"><b>Demo with made-up data.</b> Jordan Lee and every company, person and agency here are fictional. In your own copy, these buttons save to your dashboard and your agent picks them up.</p>
 
-  <section aria-labelledby="h-upd">
+  <section aria-labelledby="h-upd" id="upd-sec">
     <h2 id="h-upd">Updates</h2>
     <div id="updates"></div>
   </section>
@@ -68,16 +69,17 @@
   <section aria-labelledby="h-ag">
     <h2 id="h-ag">Agency outreach</h2>
     <div class="agprog" id="agprog" role="group" aria-label="Agency outreach progress"></div>
-    <p class="more"><a href="network.html">All agencies, outreach and watch list →</a></p>
+    <p class="more"><a href="network.html">All agencies and outreach →</a></p>
   </section>
 
   <footer>Source of truth: <code>pipeline.csv</code>, <code>agencies.csv</code> and <code>outreach.csv</code> in the agentCV folder. Rebuilt with <code>scripts/build_dashboard.py</code> after each session. Coded with Claude.</footer>
 </main>
 </div>
-<script>try { localStorage.removeItem("updDone"); } catch (e) {}  /* demo: every visit starts fresh, so cards match the example chat */</script>
-<script src="data.js?v=14"></script>
-<script src="app.js?v=14"></script>
+<script>try { if (!sessionStorage.getItem("demoFresh")) { ["steps-v1", "deckSkipped", "updDone", "roleFilter"].forEach(k => localStorage.removeItem(k)); sessionStorage.setItem("demoFresh", "1"); } } catch (e) {}  /* demo: each visit starts fresh; clicks persist while you move between pages */</script>
+<script>try { localStorage.removeItem("updDone"); } catch (e) {}  /* demo: Updates start fresh, matching the example chat */</script>
+<script src="data.js?v=15"></script>
+<script src="app.js?v=15"></script>
 <script src="../track.js?v=20261202"></script>
-<script src="chat.js?v=14"></script>
+<script src="chat.js?v=15"></script>
 </body>
 </html>
