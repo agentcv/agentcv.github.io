@@ -6,10 +6,16 @@
 <title>Jordan's agentCV Dashboard · Bio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="app.css?v=15">
+<link rel="stylesheet" href="app.css?v=16">
 </head>
 <body>
 <nav class="demo-top" aria-label="agentCV site"><div class="in"><a class="back" href="../"><span aria-hidden="true">←</span> Back to agentcv.github.io</a><span class="try"><a class="trybtn" href="../claude.html">Set up with Claude</a><a class="trybtn" href="../codex.html">Set up with Codex</a></span></div></nav>
+<div class="demo-split chat-after">
+<aside class="demochat" aria-labelledby="h-chat">
+  <div class="chead"><h2 id="h-chat">Example chat</h2><p>The same conversation with Claude runs beside every page. This one is read-only.</p></div>
+  <div class="chatlog" id="chatlog" role="log" aria-live="polite" aria-label="Example conversation between Jordan and Claude" tabindex="0"></div>
+  <p class="cfoot">Same chat on every page. Ask for a new bio length or tone here.</p>
+</aside>
 <main class="wrap">
   <header>
     <div>
@@ -35,9 +41,11 @@
 
   <footer>Source of truth: <code>pipeline.csv</code>, <code>agencies.csv</code> and <code>outreach.csv</code> in the agentCV folder. Rebuilt with <code>scripts/build_dashboard.py</code> after each session. Coded with Claude.</footer>
 </main>
+</div>
 <script>try { if (!sessionStorage.getItem("demoFresh")) { ["steps-v1", "deckSkipped", "updDone", "roleFilter"].forEach(k => localStorage.removeItem(k)); sessionStorage.setItem("demoFresh", "1"); } } catch (e) {}  /* demo: each visit starts fresh; clicks persist while you move between pages */</script>
-<script src="data.js?v=15"></script>
-<script src="app.js?v=15"></script>
+<script src="data.js?v=16"></script>
+<script src="app.js?v=16"></script>
 <script src="../track.js?v=20261202"></script>
+<script src="chat.js?v=16"></script>
 </body>
 </html>
