@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>if (window.self !== window.top) location.replace("overview.html");  /* never nest the demo frame inside itself (an old cached page may still link here) */</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>agentCV live demo: Jordan's dashboard and chat</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -38,6 +39,7 @@ try { ["steps-v1", "deckSkipped", "updDone", "roleFilter"].forEach(k => localSto
   f.addEventListener("load", () => {
     let page = "overview.html";
     try { page = f.contentWindow.location.pathname.split("/").pop() + f.contentWindow.location.hash; } catch (e) {}
+    if (page === "" || page.startsWith("index.html")) { f.src = "overview.html"; return; }  // the frame page itself: show the Overview instead
     history.replaceState(null, "", page === "overview.html" ? location.pathname : "#" + page);
     document.getElementById("cfoot").textContent = HINT[page.split("#")[0]] || "Same chat on every page. The dashboard is your view; the chat is where you ask.";
   });
