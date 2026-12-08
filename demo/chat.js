@@ -17,7 +17,7 @@
 
   // The morning: one "start the day" run, matching the Updates data on the Overview.
   const MORNING = user("start the day") +
-    steps(["Checked your inbox: 2 replies", "Ran 3 LinkedIn searches: 3 leads logged", "Swept 99 job boards: 4 new", "Rebuilt your dashboard"]) +
+    steps(["Checked your inbox: 2 replies", "Ran 3 LinkedIn searches: 3 leads logged", "Swept 99 job boards: 4 new", "Put 2 new deadlines on your calendar", "Rebuilt your dashboard"]) +
     bot(p("Morning, Jordan. Four things need you today:") + ul([
       "<b>Northgate Community College</b> wants to book the hiring manager interview: Thursday 2:00 or Friday 10:00.",
       "<b>7 new leads.</b> Aldergrove and Saltmarsh are strong fits, and their kits are ready.",
@@ -35,9 +35,9 @@
       "<b>To:</b> the Northgate recruiter, replying on their thread",
       "<b>Goal:</b> confirm Thursday at 2:00",
       "<b>Points:</b> thanks for moving you forward · Thursday at 2:00 works · ask whether it's video or phone, and who you'll meet",
-      "<b>Close:</b> you look forward to it"]) + p("Once it's booked, I'll add it to your pipeline and build the prep sheet."),
+      "<b>Close:</b> you look forward to it"]) + p("Once it's booked, I'll add it to your pipeline and calendar and build the prep sheet."),
     "Build a prep sheet for the Northgate hiring manager interview": p("Saved <code>interviews/northgate-hm.md</code>: what the hiring manager is likely testing, your superpower and growth edge for this role, six likely questions matched to your stories, and four questions to ask.") + p("One gap: no story yet for your grant budgets bullet, which this role cares about most. Want to build it together before Thursday?"),
-    "Build kits for the new fit 3+ leads": p("Built kits for the new leads. Each folder has a tailored resume, a cover letter, a changelog of every change from your primary resume, and an apply kit.") + p(`Nothing is sent. Review each one on the <a href="prepare.html" target="dash">Prepare</a> page, then submit it yourself from <a href="apply.html" target="dash">Apply</a>. One suggestion: two top bullets have no story behind them yet. Want to talk one through? It's optional.`),
+    "Build kits for the new fit 3+ leads": p("Built kits for the new leads. Each folder has a tailored resume, a cover letter, a changelog of every change from your primary resume, resume checks, and an apply kit.") + p("The checks found a typo in the Aldergrove resume (reconcilation) and two Saltmarsh bullets that could use a number. I didn't guess at numbers: they're questions for you on the Prepare page.") + p(`Nothing is sent. Review each one on the <a href="prepare.html" target="dash">Prepare</a> page, then submit it yourself from <a href="apply.html" target="dash">Apply</a>. One suggestion: two top bullets have no story behind them yet. Want to talk one through? It's optional.`),
     "Outline heads-up emails to my two references for Larkspur": p("Outline for each reference. Write them in your own voice:") + ul([
       "<b>To:</b> Elena Ruiz, and the second reference you pick",
       "<b>Goal:</b> a heads-up that Larkspur may call this week",
