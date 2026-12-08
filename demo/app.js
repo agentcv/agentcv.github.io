@@ -8,6 +8,8 @@ const TODAY = D.today || new Date().toISOString().slice(0, 10);
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const calBtn = c => { const u = c && (c.on || c.add); if (!u || !/^https:\/\/calendar\.google\.com\//.test(u)) return "";
+  // demo: no real calendar links; the button explains itself in the example chat (chat.js)
+  if (D.demo) return `<button type="button" class="calbtn${c.on ? " on" : ""}" data-cal="${c.on ? "on" : "add"}" title="Sends to the example chat">${c.on ? "See on calendar" : "Add reminder to calendar"}</button>`;
   return `<a class="calbtn${c.on ? " on" : ""}" href="${esc(u)}" target="_blank" rel="noopener">${c.on ? "See on calendar" : "Add reminder to calendar"} <span aria-hidden="true">↗</span><span class="sr"> (opens Google Calendar in a new tab)</span></a>`; };
 const allRoles = D.roles || [], agencies = D.agencies || [], ondeck = D.ondeck || [], outreach = D.outreach || [];
 const roles = allRoles.filter(r => r.track !== "contract");

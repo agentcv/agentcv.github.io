@@ -88,6 +88,17 @@
   // Listeners go on each dashboard page as it loads in the frame
   const attach = doc => {
 
+    // Calendar buttons: in a real copy they open Google Calendar; here they explain themselves
+    doc.addEventListener("click", e => {
+      const b = e.target.closest("button[data-cal]");
+      if (!b) return;
+      e.stopImmediatePropagation(); e.preventDefault();
+      add(note(b.dataset.cal === "on"
+        ? "<b>See on calendar</b> opens this reminder in your Google Calendar. Claude added it during \u201cstart the day,\u201d marked Free, with no one invited."
+        : "<b>Add reminder to calendar</b> opens Google Calendar with a 15-minute event already filled in for the due day. You save it, and Claude picks it up at the next \u201cstart the day,\u201d so this button turns into <b>See on calendar</b>."));
+      show(); S.ping();
+    }, true);
+
     // Updates (Overview): post the card's request here and close the card once all its requests are used
     const used = {};
     doc.addEventListener("click", e => {

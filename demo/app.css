@@ -686,3 +686,5 @@ body.shellpage{padding:0;height:100vh;height:100dvh;display:flex;flex-direction:
 .calbtn:hover,.calbtn:focus-visible{color:var(--ink);border-color:var(--ink)}
 .calbtn.on{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
 .tablewrap:focus-visible,.flowwrap:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+button.calbtn{cursor:pointer}
